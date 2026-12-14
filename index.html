@@ -110,7 +110,7 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink)}
 .payg label{display:flex;align-items:center;gap:12px;margin-bottom:8px}.payg label input{flex:1;margin-top:0}
 .paystat{padding:14px;border-radius:14px;text-align:center;font-weight:700;margin:4px 0 10px;background:var(--bg);font-size:19px}
 .paystat.ok{background:var(--brand2);color:var(--acc)}.paystat.bad{background:var(--warnbg);color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 84px);transform:translateX(-50%);background:var(--plum);color:var(--cream);padding:12px 18px;border-radius:14px;z-index:40;display:none;max-width:90vw;text-align:center;font-size:16px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:var(--plum);color:var(--cream);padding:12px 18px;border-radius:14px;z-index:40;display:none;max-width:90vw;text-align:center;font-size:16px}
 #toast .tact{background:none;border:0;color:var(--aqua);font-weight:700;margin-left:12px;font-size:16px;text-decoration:underline;cursor:pointer}
 .help{font-size:14.5px;color:var(--muted);margin:4px 0 10px}
 .hint{background:var(--brand2);border-radius:14px;padding:12px 14px;font-size:15.5px;margin-bottom:10px}
@@ -161,7 +161,7 @@ var SB={url:'https://kxrdtpmxfjqyolodyznh.supabase.co',key:'eyJhbGciOiJIUzI1NiIs
 var LS_KEY='ddp.v1',SBK='ddp.sb',SBC='ddp.sbcur',THK='ddp.theme';
 var COLS=['products','sales','entries','expenses','invest','config'];
 var SIZES=[50,100,125,150,200];
-var DEF={id:'main',name:'D&D Parfums',rate:500,round:10,margin:60,lowMl:250,dailyRent:0,allowNegative:false,pmode:'usd',
+var DEF={id:'main',name:'D&D Parfums',rate:500,round:10,margin:60,lowMl:250,allowNegative:false,pmode:'usd',
   sizes:{'50':{usd:8,env:0.6,cup:0,envc:0},'100':{usd:14,env:0.9,cup:0,envc:0},'125':{usd:16,env:1,cup:0,envc:0},'150':{usd:19,env:1.1,cup:0,envc:0},'200':{usd:24,env:1.3,cup:0,envc:0}},u:0};
 var S={products:{},sales:{},entries:{},expenses:{},invest:{},settings:JSON.parse(JSON.stringify(DEF)),dirty:{}};
 var ui={tab:'caja',q:'',f:'',invQ:'',invF:'',day:dayKey(Date.now()),cart:[],undo:[]};
@@ -630,8 +630,8 @@ function saveAdj(id){
   var t=val('a-type'),q=num(val('a-qty')),cur=stockOf(id),d;
   if(t==='merma')d=-Math.abs(q);else if(t==='sobrante')d=Math.abs(q);else d=r2(q-cur);
   if(!d){toast('Sin cambios');return;}
-  var lbl=t==='merma'?'Merma':t==='sobrante'?'Sobrante':'Conteo';
-  put('entries',{id:uid(),pid:id,qty:d,type:'ajuste',cost:0,note:lbl+(val('a-note').trim()?': '+val('a-note').trim():''),ts:Date.now()});
+  var lbl=t==='merma'?'Merma':t==='sobrante'?'Sobrante':'Conteo',p=S.products[id]||{},ts=Date.now();
+  put('entries',{id:uid(),pid:id,qty:d,type:'ajuste',adj:t,cost:p.cost||0,day:dayKey(ts),note:lbl+(val('a-note').trim()?': '+val('a-note').trim():''),ts:ts});
   closeModal();toast('Ajuste aplicado');
 }
 function openImport(){
@@ -657,16 +657,18 @@ function runImport(){
 
 /* ---------- VENTAS DEL DÍA ---------- */
 function shiftDay(n){var d=new Date(ui.day+'T12:00:00');d.setDate(d.getDate()+n);ui.day=dayKey(d.getTime());}
+function mermas(){return Object.keys(S.entries).map(function(k){return S.entries[k];}).filter(function(e){return !e.del&&e.type==='ajuste'&&e.adj==='merma'&&e.qty<0&&e.day;});}
 function dayStats(day){
-  var today=dayKey(Date.now());
   var sales=Object.keys(S.sales).map(function(k){return S.sales[k];}).filter(function(s){return !s.del&&s.day===day;}).sort(function(a,b){return b.ts-a.ts;});
   var exps=Object.keys(S.expenses).map(function(k){return S.expenses[k];}).filter(function(e){return !e.del&&e.day===day;}).sort(function(a,b){return b.ts-a.ts;});
   var total=r2(sum(sales,function(s){return s.total;}));
   var cogs=r2(sum(sales,function(s){return sum(s.items,function(i){return i.qty*(i.cost||0);});}));
   var gross=r2(total-cogs);
   var cupNet=r2(sum(sales,function(s){return s.pay.cup-s.change;})),usd=r2(sum(sales,function(s){return s.pay.usd;})),tr=r2(sum(sales,function(s){return s.pay.tr;}));
-  var fixedOn=total>0||day===today,rent=fixedOn?(S.settings.dailyRent||0):0,ex=r2(sum(exps,function(e){return e.amount;}));
-  return {sales:sales,exps:exps,total:total,cogs:cogs,gross:gross,cupNet:cupNet,usd:usd,tr:tr,rent:rent,ex:ex,net:r2(gross-rent-ex)};
+  var ex=r2(sum(exps,function(e){return e.amount;}));
+  var mers=mermas().filter(function(e){return e.day===day;}).sort(function(a,b){return b.ts-a.ts;});
+  var mer=r2(sum(mers,function(e){return -e.qty*(e.cost||0);}));
+  return {sales:sales,exps:exps,mers:mers,total:total,cogs:cogs,gross:gross,cupNet:cupNet,usd:usd,tr:tr,ex:ex,mer:mer,net:r2(gross-ex-mer)};
 }
 function viewCierre(){
   var D=dayStats(ui.day),label=new Date(ui.day+'T12:00:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -682,9 +684,11 @@ function viewCierre(){
   h+='<div class="card"><h4>Cuadre de caja</h4>'+row('Efectivo CUP (neto de vueltos)',fmt(D.cupNet))+row('Dólares recibidos',fmt(D.usd)+' USD')+row('Transferencias',fmt(D.tr)+' CUP')+'</div>';
   if(sizeKeys.length)h+='<div class="card"><h4>Por presentación</h4>'+sizeKeys.map(function(k){return row(k,fmt(bySize[k].q)+(bySize[k].q===1?' frasco · ':' frascos · ')+fmt(bySize[k].m));}).join('')+(mlSold?row('Perfume a granel servido',mlf(mlSold),'sum'):'')+'</div>';
   if(admin)h+='<div class="card"><h4>Ganancia del día</h4>'+row('Ventas',money(D.total))+row('− Costo (perfume + frasco)',money(D.cogs),'sub')+row('Ganancia bruta',money(D.gross)+(D.total>0?' · '+Math.round(D.gross/D.total*100)+'%':''),'sum')+
-    (D.rent?row('− Renta diaria',money(D.rent),'sub'):'')+(D.ex?row('− Gastos',money(D.ex),'sub'):'')+
+    (D.ex?row('− Gastos',money(D.ex),'sub'):'')+(D.mer?row('− Mermas (a costo)',money(D.mer),'sub'):'')+
     row('Ganancia neta','<span class="'+(D.net>=0?'pos':'neg')+'">'+money(D.net)+'</span>','sum')+'</div>';
-  h+='<div class="card"><h4>Gastos del día</h4>'+(D.exps.length?D.exps.map(function(e){return '<div class="row"><span>'+esc(e.desc)+'</span><span>'+money(e.amount)+' <button class="chip" data-act="exp-del" data-id="'+e.id+'">✕</button></span></div>';}).join(''):'<p class="muted" style="margin:0 0 6px">Sin gastos registrados.</p>')+'<button class="btn ghost" data-act="exp-new">+ Gasto</button></div>';
+  h+='<div class="card"><h4>Gastos y mermas del día</h4>'+(D.exps.length||D.mers.length?D.exps.map(function(e){return '<div class="row"><span>'+esc(e.desc)+'</span><span>'+money(e.amount)+' <button class="chip" data-act="exp-del" data-id="'+e.id+'">✕</button></span></div>';}).join('')+
+    D.mers.map(function(e){var p=S.products[e.pid]||{};return '<div class="row"><span>Merma · '+esc(p.name||'')+' <small class="muted">'+(isPrem(p)?fmt(-e.qty)+' u.':mlf(-e.qty))+(e.note&&e.note!=='Merma'?' · '+esc(e.note.replace(/^Merma: /,'')):'')+'</small></span><span>'+money(-e.qty*(e.cost||0))+(admin?' <button class="chip" data-act="mer-del" data-id="'+e.id+'">✕</button>':'')+'</span></div>';}).join(''):'<p class="muted" style="margin:0 0 6px">Sin gastos ni mermas.</p>')+
+    '<div class="btns"><button class="btn ghost" data-act="exp-new">+ Gasto</button>'+(admin?'<button class="btn ghost" data-act="mer-new">+ Merma</button>':'')+'</div></div>';
   if(top.length)h+='<div class="card"><h4>Más vendidos</h4>'+top.map(function(t){return row(esc(t.n),fmt(t.q)+' · '+fmt(t.m));}).join('')+'</div>';
   if(D.sales.length)h+='<div class="card" style="padding:4px 16px"><h4 style="margin-top:12px">Tickets</h4>'+D.sales.map(function(s){var n=s.items.length;return '<button class="item" data-act="ticket" data-id="'+s.id+'"><div><b>'+hhmm(s.ts)+'</b><small>'+esc(s.items.slice(0,2).map(function(i){return i.name;}).join(', '))+(n>2?' +'+(n-2):'')+'</small></div><b>'+fmt(s.total)+'</b></button>';}).join('')+'</div>';
   if(low.length)h+='<div class="card"><h4>Por reponer</h4>'+low.slice(0,12).map(function(p){var st=stockOf(p.id);return row(esc(p.name),'<span class="badge '+(st<=0?'out':'low')+'">'+stockLabel(p,st)+'</span>');}).join('')+(low.length>12?'<p class="muted" style="margin:6px 0 0">y '+(low.length-12)+' más…</p>':'')+'</div>';
@@ -697,7 +701,7 @@ function openTicket(id){
   '<button class="btn danger big" data-act="void" data-id="'+id+'">Anular venta</button>');
 }
 function openExpense(){
-  openModal('<h3>Nuevo gasto</h3><label>Descripción<input id="x-desc" autocomplete="off" placeholder="Frascos, transporte, bolsas, luz…"></label><label>Monto (CUP)<input id="x-amt" inputmode="decimal"></label><button class="btn primary big" data-act="exp-save">Guardar gasto</button>');
+  openModal('<h3>Nuevo gasto</h3><div class="chips">'+['Frascos','Atomizadores','Bolsas','Transporte','Publicidad','Electricidad','Otros'].map(function(c){return '<button class="chip" data-act="exp-pick" data-v="'+c+'">'+c+'</button>';}).join('')+'</div><label>Descripción<input id="x-desc" autocomplete="off" placeholder="¿En qué se gastó?"></label><div class="fg"><label>Monto<input id="x-amt" inputmode="decimal"></label><label>Moneda<select id="x-cur"><option value="CUP">CUP</option><option value="USD">USD</option></select></label></div><button class="btn primary big" data-act="exp-save">Guardar gasto</button>');
   setTimeout(function(){var e=$('#x-desc');if(e)e.focus();},60);
 }
 
@@ -705,7 +709,7 @@ function openExpense(){
 function investList(kind){return Object.keys(S.invest).map(function(k){return S.invest[k];}).filter(function(r){return !r.del&&r.kind===kind;}).sort(function(a,b){return a.ts-b.ts;});}
 function mercInicial(){var t=0,n={},k,e;for(k in S.entries){e=S.entries[k];if(e.del||e.type==='ajuste')continue;if(e.type==='inicial'){t+=e.qty*(e.cost||0);n[e.pid]=1;}}return {total:r2(t),n:Object.keys(n).length};}
 function profitToDate(){
-  var days={},k;for(k in S.sales){if(!S.sales[k].del)days[S.sales[k].day]=1;}for(k in S.expenses){if(!S.expenses[k].del)days[S.expenses[k].day]=1;}
+  var days={},k;for(k in S.sales){if(!S.sales[k].del)days[S.sales[k].day]=1;}for(k in S.expenses){if(!S.expenses[k].del)days[S.expenses[k].day]=1;}mermas().forEach(function(e){days[e.day]=1;});
   return r2(sum(Object.keys(days),function(d){return dayStats(d).net;}));
 }
 function whoNames(){var o={},a=[];investList('aporte').forEach(function(r){if(r.who&&!o[r.who]){o[r.who]=1;a.push(r.who);}});return a;}
@@ -778,7 +782,7 @@ function viewAjustes(){
     '</table><button class="btn primary big" data-act="sizes-save" style="margin-top:10px">Guardar precios</button></div>'+
   '<div class="card"><h4>Negocio</h4><label>Nombre<input id="s-name" value="'+esc(s.name)+'"></label>'+
   '<div class="fg"><label>Tasa (1 USD = … CUP)<input id="s-rate" inputmode="decimal" value="'+s.rate+'"></label><label>Redondear precios a (CUP)<input id="s-round" inputmode="decimal" value="'+s.round+'"></label>'+
-  '<label>Avisar granel bajo (ml)<input id="s-low" inputmode="decimal" value="'+(s.lowMl||0)+'"></label><label>Renta diaria (CUP)<input id="s-rent" inputmode="decimal" value="'+(s.dailyRent||0)+'"></label></div>'+
+  '<label>Avisar granel bajo (ml)<input id="s-low" inputmode="decimal" value="'+(s.lowMl||0)+'"></label></div>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="s-neg" style="width:auto;min-height:0" '+(s.allowNegative?'checked':'')+'> Permitir vender sin existencias</label>'+
   '<button class="btn primary big" data-act="settings-save">Guardar ajustes</button></div>'+
   (sbOn()&&sess&&sess.role==='admin'?usersCard():'')+
@@ -842,7 +846,14 @@ var H={
   'import-open':openImport,'import-run':runImport,
   'day-prev':function(){shiftDay(-1);render();},'day-next':function(){shiftDay(1);render();},'day-today':function(){ui.day=dayKey(Date.now());render();},
   'exp-new':openExpense,
-  'exp-save':function(){var d=val('x-desc').trim(),a=num(val('x-amt'));if(!d||a<=0){toast('Completa descripción y monto');return;}put('expenses',{id:uid(),ts:Date.now(),day:ui.day,desc:d,amount:a});closeModal();toast('Gasto guardado');},
+  'exp-pick':function(t){var e=$('#x-desc');if(e){e.value=t.dataset.v;var a=$('#x-amt');if(a)a.focus();}},
+  'exp-save':function(){var d=val('x-desc').trim(),a=num(val('x-amt')),u=val('x-cur')==='USD';if(!d||a<=0){toast('Completa descripción y monto');return;}put('expenses',{id:uid(),ts:Date.now(),day:ui.day,desc:d+(u?' ('+fmt(a)+' USD)':''),amount:r2(u?a*rate():a),usd:u?a:0});closeModal();toast('Gasto guardado');},
+  'mer-new':function(){var ps=products().sort(function(a,b){return a.name.localeCompare(b.name,'es');});if(!ps.length){toast('Primero agrega perfumes');return;}
+    openModal('<h3>Registrar merma</h3><p class="help">Perfume derramado, probadores, frascos rotos… Se descuenta del inventario y se resta de la ganancia a precio de costo.</p><label>Perfume<select id="m-pid">'+ps.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' · '+stockLabel(p,stockOf(p.id))+'</option>';}).join('')+'</select></label><label>Cantidad (ml en granel, unidades en premium)<input id="m-qty" inputmode="decimal"></label><label>Motivo<input id="m-note" autocomplete="off" placeholder="Derrame, probador, frasco roto…"></label><button class="btn primary big" data-act="mer-save">Registrar merma</button>');},
+  'mer-save':function(){var id=val('m-pid'),p=S.products[id],q=Math.abs(num(val('m-qty')));if(!p||q<=0){toast('Indica la cantidad');return;}
+    var ts=new Date(ui.day+'T12:00:00');var now=new Date();ts.setHours(now.getHours(),now.getMinutes());ts=ts.getTime();
+    put('entries',{id:uid(),pid:id,qty:-q,type:'ajuste',adj:'merma',cost:p.cost||0,day:ui.day,note:'Merma'+(val('m-note').trim()?': '+val('m-note').trim():''),ts:ts});closeModal();toast('Merma registrada');},
+  'mer-del':function(t){if(!armed(t,'¿Quitar?'))return;var e=S.entries[t.dataset.id];if(e)put('entries',Object.assign({},e,{del:true}));},
   'exp-del':function(t){var e=S.expenses[t.dataset.id];if(e)put('expenses',Object.assign({},e,{del:true}));},
   ticket:function(t){openTicket(t.dataset.id);},
   'void':function(t){if(!armed(t,'¿Seguro? Toca de nuevo'))return;var s=S.sales[t.dataset.id];if(s)put('sales',Object.assign({},s,{del:true}));closeModal();toast('Venta anulada');},
@@ -851,7 +862,7 @@ var H={
     if(cm&&SIZES.some(function(ml){return !(sz[ml].cup>0);})){toast('Pon el precio en CUP de cada tamaño');return;}
     saveSettings({sizes:sz,pmode:cm?'cup':'usd'});ui.pm=null;toast(cm?'Precios fijos en CUP guardados':'Precios en dólares guardados');},
   'settings-save':function(){var r=num(val('s-rate'));if(r<=0){toast('La tasa debe ser mayor que 0');return;}
-    saveSettings({name:val('s-name').trim()||'D&D Parfums',rate:r,round:num(val('s-round')),lowMl:num(val('s-low')),dailyRent:num(val('s-rent')),allowNegative:!!$('#s-neg').checked});toast('Ajustes guardados');},
+    saveSettings({name:val('s-name').trim()||'D&D Parfums',rate:r,round:num(val('s-round')),lowMl:num(val('s-low')),allowNegative:!!$('#s-neg').checked});toast('Ajustes guardados');},
   'sync-now':function(){if(!DB)return;sbPull();flush();toast('Sincronizando…');},
   'backup-dl':function(){download('respaldo-ddparfums-'+dayKey(Date.now())+'.json',backupText(),'application/json');},
   'csv-dl':function(){download('ventas-ddparfums-'+dayKey(Date.now())+'.csv',salesCSV(),'text/csv');},
