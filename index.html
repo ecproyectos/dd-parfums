@@ -2,51 +2,52 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#3A1F3D">
+<meta name="theme-color" content="#55602A">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>D&amp;D Parfums · Caja e Inventario</title>
-<meta name="claude:search" content="Punto de venta e inventario para una tienda de perfumes. Se venden fragancias a granel por presentaciones de 50 a 200 ml y perfumes premium sellados, con precios en dólares convertidos a pesos con la tasa del día. Incluye cuadre de caja, ganancia diaria y seguimiento de la inversión. Diseño ciruela, verde agua y durazno.">
+<meta name="claude:search" content="Punto de venta e inventario para una tienda de perfumes. Se venden fragancias a granel por presentaciones de 50 a 200 ml y perfumes premium sellados, con precios en dólares convertidos a pesos con la tasa del día. Incluye cuadre de caja, ganancia diaria y seguimiento de la inversión. Diseño oliva, lino y colores por familia olfativa.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--plum:#3A1F3D;--aqua:#7FD1C7;--peach:#F4B69C;--cream:#FBF5EF;
---bg:#FBF5EF;--card:#fff;--ink:#22161F;--muted:#76687A;--line:#EADFD8;--brand:#3A1F3D;--brand2:#E6F5F2;--acc:#18786F;--hdr:#3A1F3D;
---warn:#9A4A16;--warnbg:#FDEBDF;--bad:#B4233C;--badbg:#FBE4E8;--navh:70px;color-scheme:light}
-:root[data-theme="dark"]{--bg:#17101A;--card:#221826;--ink:#F3EAF0;--muted:#A897A6;--line:#372838;--brand:#7FD1C7;--brand2:#1D3533;--acc:#7FD1C7;--hdr:#2A1630;
---warn:#F4B69C;--warnbg:#3B2419;--bad:#F2899A;--badbg:#3E1A22;color-scheme:dark}
+:root{/* Identidad «Jardín de notas»: oliva, ciruela, lino, miel + color por familia olfativa */
+--plum:#55602A;--aqua:#D9A63A;--peach:#F0CDBD;--cream:#F4EEE2;--ciruela:#3A2130;
+--bg:#F4EEE2;--card:#FFFDF8;--ink:#3A2130;--muted:#6B5560;--line:#E2D8C6;--brand:#55602A;--brand2:#E8EBD3;--acc:#4A5424;--hdr:#55602A;
+--warn:#8A4B12;--warnbg:#F8E3C0;--bad:#B4233C;--badbg:#FBE4E8;--navh:70px;color-scheme:light}
+:root[data-theme="dark"]{--bg:#1C1418;--card:#271D23;--ink:#F4EEE2;--muted:#B3A0AA;--line:#3A2C33;--brand:#C9D19A;--brand2:#2E3420;--acc:#C9D19A;--hdr:#3A2130;
+--warn:#F2D48A;--warnbg:#3B2E19;--bad:#F2899A;--badbg:#3E1A22;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 .serif{font-family:Fraunces,Georgia,serif}
 header{position:sticky;top:0;z-index:5;background:var(--hdr);color:var(--cream);padding:max(10px,env(safe-area-inset-top)) 14px 10px}
 .hin{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #logo{flex:1;display:flex;align-items:center;gap:10px;min-width:150px}
-.mk{width:40px;height:40px;flex:none}
+.mk{width:38px;height:30px;flex:none}
 .wm{display:flex;flex-direction:column;line-height:1}
-.wm b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;letter-spacing:.01em}
-.wm b i{font-style:italic;color:var(--aqua);font-weight:500}
+.wm b{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:30px;letter-spacing:-.02em}
+.wm b i{color:var(--peach);font-weight:500}
 .wm small{font-size:10.5px;letter-spacing:.42em;margin-top:3px;opacity:.85}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14.5px;cursor:pointer;white-space:nowrap}
 header .chip{background:rgba(251,245,239,.14);border:0;color:var(--cream)}
-header .chip.warn{background:var(--peach);color:var(--plum)}header .chip.bad{background:#E0566B;color:#fff}
-header .chip.rate{background:var(--aqua);color:var(--plum);font-weight:600}
+header .chip.warn{background:var(--peach);color:var(--ciruela)}header .chip.bad{background:#E0566B;color:#fff}
+header .chip.rate{background:var(--aqua);color:var(--ciruela);font-weight:700}
 main{padding:14px 14px calc(var(--navh) + 96px);max-width:860px;margin:0 auto}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--muted);cursor:pointer;position:relative}
 nav button.on{color:var(--brand);font-weight:600}
 nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--aqua)}
 nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nd{position:absolute;top:4px;right:calc(50% - 22px);background:var(--peach);color:var(--plum);font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:17px}
+.nd{position:absolute;top:4px;right:calc(50% - 22px);background:var(--peach);color:var(--ciruela);font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:17px}
 #cartbar{position:fixed;left:0;right:0;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:6;padding:0 14px 10px;display:none}
 #cartbar .cbw{max-width:832px;margin:0 auto;display:flex;gap:8px}
 #cartbar button{display:flex;align-items:center;border:0;border-radius:18px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(58,31,61,.28)}
 #cartbar .cb-main{flex:1;justify-content:space-between;background:var(--plum);color:var(--cream);padding:17px 20px;font-size:18px}
-:root[data-theme="dark"] #cartbar .cb-main{background:var(--aqua);color:var(--plum)}
+:root[data-theme="dark"] #cartbar .cb-main{background:var(--aqua);color:var(--ciruela)}
 #cartbar .cb-undo{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0 16px;font-size:16px;white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .card h4{margin:0 0 8px;font-size:13.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .muted{color:var(--muted)}.center{text-align:center}.cap{margin:2px 0 10px}.cap::first-letter{text-transform:uppercase}
 input,select,textarea{width:100%;padding:12px;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
@@ -56,28 +57,29 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink)}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;min-height:50px;cursor:pointer;font-size:16.5px}
 .btn.primary{background:var(--plum);color:var(--cream);border-color:var(--plum);font-weight:600}
-:root[data-theme="dark"] .btn.primary{background:var(--aqua);border-color:var(--aqua);color:var(--plum)}
+:root[data-theme="dark"] .btn.primary{background:var(--aqua);border-color:var(--aqua);color:var(--ciruela)}
 .btn.big{width:100%;padding:14px;font-size:18px;min-height:58px;margin-top:4px}
 .btn.danger{color:var(--bad)}.btn.ghost{color:var(--acc);border-color:var(--acc);font-weight:600}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.btns .btn{flex:1;min-width:130px}
 .bar{display:flex;gap:8px;margin-bottom:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
-.chips .chip.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
-:root[data-theme="dark"] .chips .chip.on{background:var(--aqua);color:var(--plum);border-color:var(--aqua)}
+.chips .chip.on{background:var(--ciruela);color:var(--cream);border-color:var(--ciruela)}
+.chips .chip.fc{color:#3A2130;border-color:transparent}.chips .chip.fc.on{outline:2px solid var(--ink);outline-offset:1px;background:inherit}
+:root[data-theme="dark"] .chips .chip.on{background:var(--aqua);color:var(--ciruela);border-color:var(--aqua)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
-.prod{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:118px;position:relative;overflow:hidden}
-.prod::after{content:"";position:absolute;right:-18px;top:-18px;width:54px;height:54px;border-radius:50%;background:var(--brand2)}
-.prod.prem::after{background:var(--warnbg)}
-.prod b{font-size:17px;line-height:1.2;position:relative;z-index:1}
-.prod .br{font-size:13.5px;color:var(--muted)}
-.prod .pr{color:var(--acc);font-weight:700;font-size:18px;margin-top:auto}
-.prod.prem .pr{color:var(--warn)}
-.prod small{color:var(--muted);font-size:13.5px}
+.prod{text-align:left;border:0;background:#E8E1D3;color:#3A2130;border-radius:22px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:128px;position:relative;overflow:hidden}
+.prod .ic{position:absolute;right:10px;top:10px;width:34px;height:34px}
+.prod b{font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.15;padding-right:34px}
+.prod .br{font-size:13.5px;color:#4A3640}
+.prod .pr{font-weight:700;font-size:18px;margin-top:auto}
+.prod small{color:#4A3640;font-size:13.5px}
+.prod.prem{background:#3A2130;color:#F4EEE2}.prod.prem .br,.prod.prem small{color:#D8C8CF}
 .prod.out{opacity:.5}
-.tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--brand2);color:var(--acc);align-self:flex-start;position:relative;z-index:1}
-.tag.prem{background:var(--warnbg);color:var(--warn)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(255,253,248,.6);color:#3A2130;align-self:flex-start}
+.tag.prem{background:#D9A63A;color:#3A2130}
+.fd{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px;border:1px solid rgba(58,33,48,.25)}
 .item{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
 .item:last-child{border-bottom:0}
 .item small{display:block;color:var(--muted);font-size:14px}.item .r{text-align:right}
@@ -96,7 +98,7 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink)}
 .sheet h3{margin:0 0 12px;font-size:23px;font-family:Fraunces,Georgia,serif;font-weight:600}
 .sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:6px 0 10px}
 .size{border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.size b{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600}.size b small{font-family:Outfit,sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
+.size b{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600}.size b small{font-family:"DM Sans",sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
 .size .p{font-weight:700;color:var(--acc);font-size:18px}.size .u{font-size:13.5px;color:var(--muted)}
 .size:disabled{opacity:.4;cursor:not-allowed}
 .cl{border-bottom:1px solid var(--line);padding:12px 0}
@@ -110,8 +112,8 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink)}
 .payg label{display:flex;align-items:center;gap:12px;margin-bottom:8px}.payg label input{flex:1;margin-top:0}
 .paystat{padding:14px;border-radius:14px;text-align:center;font-weight:700;margin:4px 0 10px;background:var(--bg);font-size:19px}
 .paystat.ok{background:var(--brand2);color:var(--acc)}.paystat.bad{background:var(--warnbg);color:var(--warn)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:var(--plum);color:var(--cream);padding:12px 18px;border-radius:14px;z-index:40;display:none;max-width:90vw;text-align:center;font-size:16px}
-#toast .tact{background:none;border:0;color:var(--aqua);font-weight:700;margin-left:12px;font-size:16px;text-decoration:underline;cursor:pointer}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:var(--ciruela);color:var(--cream);padding:12px 18px;border-radius:14px;z-index:40;display:none;max-width:90vw;text-align:center;font-size:16px}
+#toast .tact{background:none;border:0;color:#F2D48A;font-weight:700;margin-left:12px;font-size:16px;text-decoration:underline;cursor:pointer}
 .help{font-size:14.5px;color:var(--muted);margin:4px 0 10px}
 .hint{background:var(--brand2);border-radius:14px;padding:12px 14px;font-size:15.5px;margin-bottom:10px}
 .hist{font-size:14px;color:var(--muted);margin-top:12px}.hist div{display:flex;justify-content:space-between;padding:3px 0}
@@ -124,18 +126,18 @@ table.pt td{padding:4px}table.pt input{min-height:44px;padding:8px;text-align:ce
 .seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px;cursor:pointer;font-weight:500}
 .seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700;color:var(--brand)}
 #lock{position:fixed;inset:0;z-index:50;background:var(--hdr);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.lockbox{background:var(--card);border-radius:24px;padding:24px;width:100%;max-width:400px}
-.lklogo{display:flex;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:16px;padding:14px;margin-bottom:6px}
+.lockbox{background:var(--card);border-radius:28px;padding:24px;width:100%;max-width:400px}
+.lklogo{display:flex;align-items:center;gap:10px;background:#55602A;color:var(--cream);border-radius:16px;padding:14px;margin-bottom:6px}
 .lockbox h2{margin:14px 0 12px;font-family:Fraunces,Georgia,serif;font-weight:600}.lockbox .btn{margin-top:8px}
 .lockbox input{margin-bottom:8px}.lkerr{color:var(--bad);margin:6px 0}
 .tagline{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--muted);margin:10px 2px 0}
-.prog{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 4px}.prog div{height:100%;background:linear-gradient(90deg,var(--aqua),var(--acc))}
+.prog{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 4px}.prog div{height:100%;background:var(--brand)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <header><div class="hin">
-<div id="logo"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><rect x="46" y="10" width="28" height="18" rx="5" fill="#7FD1C7"/><rect x="53" y="26" width="14" height="12" rx="2" fill="#FBF5EF" opacity=".75"/><rect x="22" y="36" width="76" height="76" rx="26" fill="#FBF5EF"/><text x="60" y="94" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="600" font-size="58" fill="#3A1F3D">&amp;</text><circle cx="92" cy="22" r="7" fill="#F4B69C"/></svg><div class="wm"><b>D<i>&amp;</i>D</b><small>PARFUMS</small></div></div>
+<div id="logo"><svg class="mk" viewBox="0 0 92 70" aria-hidden="true"><path d="M46 68 C46 46 46 30 46 6" fill="none" stroke="#F0CDBD" stroke-width="4" stroke-linecap="round"/><path d="M46 30 C34 26 24 16 22 4 C34 6 44 16 46 30 Z" fill="#F0CDBD"/><path d="M46 42 C58 38 70 28 72 16 C60 18 48 28 46 42 Z" fill="#F0CDBD"/><path d="M46 54 C36 52 28 46 24 38 C34 38 42 44 46 54 Z" fill="#D9A63A"/></svg><div class="wm"><b>d<i>&amp;</i>d</b><small>PARFUMS</small></div></div>
 <button class="chip" id="out-btn" data-act="logout" style="display:none"></button>
 <button class="chip rate" id="rate-chip" data-act="rate"></button>
 <button class="chip" id="sync-chip" data-act="go" data-tab="ajustes"></button>
@@ -171,7 +173,7 @@ var seen={},sess=null,sbBusy=false,sbFirst=true,sbPollT=null,sbUsers=null,sbUser
 try{sess=JSON.parse(localStorage.getItem(SBK)||'null');}catch(e){}
 
 /* ---------- tema ---------- */
-function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#2A1630':'#3A1F3D');}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#3A2130':'#55602A');}
 (function(){var t=null;try{t=localStorage.getItem(THK);}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';applyTheme(t);})();
 
 /* ---------- utilidades ---------- */
@@ -334,7 +336,7 @@ async function sbLoadUsers(){
 function role(){if(!sbOn())return 'admin';return sess?sess.role:null;}
 function renderLock(){
   var L=$('#lock');if(!L)return;
-  var h='<div class="lockbox"><div class="lklogo">'+$('#logo').innerHTML+'</div><p class="tagline">Tu perfume de marca, más cerca.</p>';
+  var h='<div class="lockbox"><div class="lklogo">'+$('#logo').innerHTML+'</div><p class="tagline">Cada perfume empieza en una flor, una fruta o una madera.</p>';
   var err=lk.err?'<p class="lkerr">'+esc(lk.err)+'</p>':'';
   if(lk.step==='setup'){
     h+='<h2>Crear administrador</h2><p class="help">Solo la primera vez. Necesitas el código de configuración.</p><input id="lk-email" type="email" autocomplete="username" placeholder="Correo"><input id="lk-pw" type="password" autocomplete="new-password" placeholder="Contraseña (mínimo 8)"><input id="lk-code" autocomplete="off" placeholder="Código de configuración">'+err+'<button class="btn primary big" data-act="sb-setup"'+(lk.busy?' disabled':'')+'>'+(lk.busy?'Creando…':'Crear y entrar')+'</button><button class="btn big" data-act="sb-show-login">Ya tengo cuenta</button>';
@@ -410,13 +412,27 @@ function closeModal(){$('#modal-root').innerHTML='';}
 function emptyState(t,d,btn,tab){return '<div class="empty"><h3>'+esc(t)+'</h3><p class="muted">'+esc(d)+'</p>'+(btn?'<button class="btn primary" data-act="go" data-tab="'+tab+'">'+esc(btn)+'</button>':'')+'</div>';}
 function armed(t,label){if(t.dataset.armed)return true;t.dataset.armed='1';var o=t.textContent;t.textContent=label;setTimeout(function(){if(t&&t.isConnected){delete t.dataset.armed;t.textContent=o;}},4000);return false;}
 function row(l,v,c){return '<div class="row '+(c||'')+'"><span>'+l+'</span><span>'+v+'</span></div>';}
+/* Familias olfativas: cada grupo tiene su color y su ilustración (identidad «Jardín de notas») */
+var GRP={cit:{n:'Cítrica',c:'#F2D48A',re:/c[ií]tric/i},flo:{n:'Floral',c:'#F0CDBD',re:/floral|frutal/i},fre:{n:'Fresca',c:'#C9D19A',re:/fresca|acu[aá]tica|arom[aá]tica/i},mad:{n:'Amaderada',c:'#D9A07F',re:/amaderada|oriental|dulce/i}};
+var GICON={
+  cit:'<circle cx="32" cy="32" r="26" fill="none" stroke="#3A2130" stroke-width="3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#3A2130" stroke-width="2"/><path d="M32 13 V51 M13 32 H51 M19 19 L45 45 M45 19 L19 45" stroke="#3A2130" stroke-width="2"/>',
+  flo:'<circle cx="32" cy="32" r="6" fill="#3A2130"/><path d="M32 26 C24 14 28 6 32 6 C36 6 40 14 32 26 Z M38 32 C50 24 58 28 58 32 C58 36 50 40 38 32 Z M32 38 C40 50 36 58 32 58 C28 58 24 50 32 38 Z M26 32 C14 40 6 36 6 32 C6 28 14 24 26 32 Z" fill="none" stroke="#3A2130" stroke-width="3"/>',
+  fre:'<path d="M12 56 C12 30 28 10 56 8 C54 36 36 54 12 56 Z" fill="none" stroke="#3A2130" stroke-width="3"/><path d="M12 56 L44 22" stroke="#3A2130" stroke-width="2.5"/>',
+  mad:'<rect x="10" y="24" width="44" height="12" rx="6" fill="none" stroke="#3A2130" stroke-width="3" transform="rotate(-20 32 30)"/><rect x="12" y="36" width="44" height="12" rx="6" fill="none" stroke="#3A2130" stroke-width="3" transform="rotate(-20 34 42)"/>'};
+function famGroup(p){var f=(p&&p.fam)||'';for(var k in GRP){if(GRP[k].re.test(f))return k;}return '';}
+function famColor(p){var g=famGroup(p);return g?GRP[g].c:'#E8E1D3';}
+function famIcon(p,stroke){var g=famGroup(p);if(!g)return '';var svg=GICON[g];if(stroke)svg=svg.replace(/#3A2130/g,stroke);return '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">'+svg+'</svg>';}
 function filterChips(cur,act){
-  var F=[['','Todos'],['granel','Por ml'],['premium','Premium'],['Dama','Dama'],['Caballero','Caballero'],['Unisex','Unisex']];
-  return '<div class="chips">'+F.map(function(f){return '<button class="chip'+(cur===f[0]?' on':'')+'" data-act="'+act+'" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>';
+  var F=[['','Todos'],['granel','Por ml'],['premium','Premium']];
+  var G=Object.keys(GRP).map(function(k){return '<button class="chip fc'+(cur===k?' on':'')+'" style="background:'+GRP[k].c+'" data-act="'+act+'" data-f="'+k+'">'+GRP[k].n+'</button>';}).join('');
+  var X=[['Dama','Dama'],['Caballero','Caballero'],['Unisex','Unisex']];
+  function b(f){return '<button class="chip'+(cur===f[0]?' on':'')+'" data-act="'+act+'" data-f="'+f[0]+'">'+f[1]+'</button>';}
+  return '<div class="chips">'+F.map(b).join('')+G+X.map(b).join('')+'</div>';
 }
 function matches(p,f,q){
   if(f==='granel'&&isPrem(p))return false;if(f==='premium'&&!isPrem(p))return false;
-  if(f&&f!=='granel'&&f!=='premium'&&p.gen!==f)return false;
+  if(GRP[f]&&famGroup(p)!==f)return false;
+  if(f&&!GRP[f]&&f!=='granel'&&f!=='premium'&&p.gen!==f)return false;
   if(!q)return true;
   return [p.name,p.brand,p.fam,p.gen].join(' ').toLowerCase().indexOf(q)>-1;
 }
@@ -434,7 +450,8 @@ function viewCaja(){
   if(!list.length)return h+'<p class="muted center">Sin resultados.</p>';
   h+='<div class="grid">'+list.map(function(p){
     var st=stockOf(p.id),prem=isPrem(p),out=(prem?st<1:st<SIZES[0])&&!S.settings.allowNegative;
-    return '<button class="prod'+(prem?' prem':'')+(out?' out':'')+'" data-act="pick" data-id="'+p.id+'">'+(prem?'<span class="tag prem">Premium</span>':'<span class="tag">'+esc(p.gen||'Por ml')+'</span>')+'<b>'+esc(p.name)+'</b><span class="br">'+esc(p.brand||p.fam||'')+'</span><span class="pr">'+(prem?'':'desde ')+mCUP(minPrice(p))+'</span><small>'+stockLabel(p,st)+(prem&&p.ml?' · '+p.ml+' ml':'')+'</small></button>';
+    var g=famGroup(p),tag=prem?'<span class="tag prem">Premium</span>':'<span class="tag">'+(g?GRP[g].n:'Por ml')+'</span>';
+    return '<button class="prod'+(prem?' prem':'')+(out?' out':'')+'"'+(prem?'':' style="background:'+famColor(p)+'"')+' data-act="pick" data-id="'+p.id+'">'+famIcon(p,prem?'#F2D48A':'')+tag+'<b>'+esc(p.name)+'</b><span class="br">'+esc([p.brand,p.gen].filter(Boolean).join(' · '))+'</span><span class="pr">'+(prem?'':'desde ')+mCUP(minPrice(p))+'</span><small>'+stockLabel(p,st)+(prem&&p.ml?' · '+p.ml+' ml':'')+'</small></button>';
   }).join('')+'</div>';
   return h;
 }
@@ -521,11 +538,11 @@ function viewInv(){
     var st=stockOf(p.id),cls=st<=0?'out':st<=minOf(p)?'low':'';
     var sub=isPrem(p)?'Premium'+(p.ml?' '+p.ml+' ml':'')+' · costo '+fmt(p.cost||0):esc(p.fam||'Fragancia')+' · '+fmt(r2((p.cost||0)*100)/100)+' CUP/ml';
     var price=isPrem(p)?mCUP(premPrice(p)):'100 ml '+mCUP(sizePrice(p,100));
-    return '<button class="item" data-act="prod-edit" data-id="'+p.id+'"><div><b>'+esc(p.name)+'</b><small>'+(p.brand?esc(p.brand)+' · ':'')+sub+'</small></div><div class="r"><b>'+price+'</b><br><span class="badge '+cls+'">'+stockLabel(p,st)+'</span></div></button>';
+    return '<button class="item" data-act="prod-edit" data-id="'+p.id+'"><div><b><span class="fd" style="background:'+(isPrem(p)?'#3A2130':famColor(p))+'"></span>'+esc(p.name)+'</b><small>'+(p.brand?esc(p.brand)+' · ':'')+sub+'</small></div><div class="r"><b>'+price+'</b><br><span class="badge '+cls+'">'+stockLabel(p,st)+'</span></div></button>';
   }).join(''):'<p class="muted">Sin resultados.</p>')+'</div><div class="btns"><button class="btn" data-act="import-open">Importar lista</button></div>';
   return h;
 }
-var GENS=['Dama','Caballero','Unisex'],FAMS=['Fresca','Cítrica','Floral','Frutal','Amaderada','Oriental','Dulce','Acuática','Aromática'];
+var GENS=['Dama','Caballero','Unisex'],FAMS=['Cítrica','Floral','Frutal','Fresca','Acuática','Aromática','Amaderada','Oriental','Dulce'];
 function openProduct(id,kind){
   var p=id?S.products[id]:null;kind=p?(p.kind||'granel'):(kind||'granel');var prem=kind==='premium';
   var hist='';
@@ -789,7 +806,7 @@ function viewAjustes(){
   '<div class="card"><h4>Apariencia</h4><div class="btns"><button class="btn'+(dark?'':' primary')+'" data-act="theme-set" data-t="light">☀️ Claro</button><button class="btn'+(dark?' primary':'')+'" data-act="theme-set" data-t="dark">🌙 Oscuro</button></div></div>'+
   '<div class="card"><h4>Sincronización</h4><p class="help">'+cloud+'</p>'+(DB?'<button class="btn" data-act="sync-now">Sincronizar ahora</button>':'')+'</div>'+
   '<div class="card"><h4>Respaldo</h4><p class="help">Guarda una copia de todos tus datos.</p><div class="btns"><button class="btn" data-act="backup-dl">Descargar respaldo</button><button class="btn" data-act="csv-dl">Ventas (.csv)</button></div><label>Restaurar desde archivo<input type="file" id="restorefile" accept=".json,application/json"></label></div>'+
-  '<p class="tagline center">D&amp;D Parfums · Tu perfume de marca, más cerca.</p>';
+  '<p class="tagline center">d&amp;d parfums · Cada perfume empieza en una flor, una fruta o una madera.</p>';
 }
 function backupText(){return JSON.stringify({v:1,exported:Date.now(),products:S.products,sales:S.sales,entries:S.entries,expenses:S.expenses,invest:S.invest,settings:S.settings});}
 function salesCSV(){
