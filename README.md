@@ -12,7 +12,6 @@ Funciona sin internet y sincroniza con Supabase al volver la conexión.
 
 ## Estructura
 - `index.html` — la app (un solo archivo). Conexión a Supabase en la constante `SB` al inicio del script.
-- `marca.html` — guía de identidad visual.
 - `supabase/schema.sql` — tablas, funciones y políticas de seguridad.
 - `supabase/functions/ddp-usuarios` — función para crear el administrador inicial y gestionar usuarios.
 
