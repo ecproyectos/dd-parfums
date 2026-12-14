@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#3A1F3D">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>D&amp;D Parfums · Caja e Inventario</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3A1F3D;--aqua:#7FD1C7;--peach:#F4B69C;--cream:#FBF5EF;
+--bg:#FBF5EF;--card:#fff;--ink:#22161F;--muted:#76687A;--line:#EADFD8;--brand:#3A1F3D;--brand2:#E6F5F2;--acc:#18786F;--hdr:#3A1F3D;
+--warn:#9A4A16;--warnbg:#FDEBDF;--bad:#B4233C;--badbg:#FBE4E8;--navh:70px;color-scheme:light}
+:root[data-theme="dark"]{--bg:#17101A;--card:#221826;--ink:#F3EAF0;--muted:#A897A6;--line:#372838;--brand:#7FD1C7;--brand2:#1D3533;--acc:#7FD1C7;--hdr:#2A1630;
+--warn:#F4B69C;--warnbg:#3B2419;--bad:#F2899A;--badbg:#3E1A22;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.serif{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:5;background:var(--hdr);color:var(--cream);padding:max(10px,env(safe-area-inset-top)) 14px 10px}
+.hin{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#logo{flex:1;display:flex;align-items:center;gap:10px;min-width:150px}
+.mk{width:40px;height:40px;flex:none}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;letter-spacing:.01em}
+.wm b i{font-style:italic;color:var(--aqua);font-weight:500}
+.wm small{font-size:10.5px;letter-spacing:.42em;margin-top:3px;opacity:.85}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+header .chip{background:rgba(251,245,239,.14);border:0;color:var(--cream)}
+header .chip.warn{background:var(--peach);color:var(--plum)}header .chip.bad{background:#E0566B;color:#fff}
+header .chip.rate{background:var(--aqua);color:var(--plum);font-weight:600}
+main{padding:14px 14px calc(var(--navh) + 96px);max-width:860px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--muted);cursor:pointer;position:relative}
+nav button.on{color:var(--brand);font-weight:600}
+nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--aqua)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nd{position:absolute;top:4px;right:calc(50% - 22px);background:var(--peach);color:var(--plum);font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:17px}
+#cartbar{position:fixed;left:0;right:0;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:6;padding:0 14px 10px;display:none}
+#cartbar .cbw{max-width:832px;margin:0 auto;display:flex;gap:8px}
+#cartbar button{display:flex;align-items:center;border:0;border-radius:18px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(58,31,61,.28)}
+#cartbar .cb-main{flex:1;justify-content:space-between;background:var(--plum);color:var(--cream);padding:17px 20px;font-size:18px}
+:root[data-theme="dark"] #cartbar .cb-main{background:var(--aqua);color:var(--plum)}
+#cartbar .cb-undo{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0 16px;font-size:16px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.card h4{margin:0 0 8px;font-size:13.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.muted{color:var(--muted)}.center{text-align:center}.cap{margin:2px 0 10px}.cap::first-letter{text-transform:uppercase}
+input,select,textarea{width:100%;padding:12px;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+label{display:block;font-size:14.5px;color:var(--muted);margin-bottom:10px}
+label input,label select,label textarea{margin-top:4px;color:var(--ink)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;min-height:50px;cursor:pointer;font-size:16.5px}
+.btn.primary{background:var(--plum);color:var(--cream);border-color:var(--plum);font-weight:600}
+:root[data-theme="dark"] .btn.primary{background:var(--aqua);border-color:var(--aqua);color:var(--plum)}
+.btn.big{width:100%;padding:14px;font-size:18px;min-height:58px;margin-top:4px}
+.btn.danger{color:var(--bad)}.btn.ghost{color:var(--acc);border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.btns .btn{flex:1;min-width:130px}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+.chips .chip.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
+:root[data-theme="dark"] .chips .chip.on{background:var(--aqua);color:var(--plum);border-color:var(--aqua)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.prod{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:118px;position:relative;overflow:hidden}
+.prod::after{content:"";position:absolute;right:-18px;top:-18px;width:54px;height:54px;border-radius:50%;background:var(--brand2)}
+.prod.prem::after{background:var(--warnbg)}
+.prod b{font-size:17px;line-height:1.2;position:relative;z-index:1}
+.prod .br{font-size:13.5px;color:var(--muted)}
+.prod .pr{color:var(--acc);font-weight:700;font-size:18px;margin-top:auto}
+.prod.prem .pr{color:var(--warn)}
+.prod small{color:var(--muted);font-size:13.5px}
+.prod.out{opacity:.5}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--brand2);color:var(--acc);align-self:flex-start;position:relative;z-index:1}
+.tag.prem{background:var(--warnbg);color:var(--warn)}
+.item{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item small{display:block;color:var(--muted);font-size:14px}.item .r{text-align:right}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row.sum{font-weight:700}.row.sub{color:var(--muted)}
+.badge{display:inline-block;font-size:13.5px;padding:3px 10px;border-radius:999px;background:var(--brand2);color:var(--acc)}
+.badge.low{background:var(--warnbg);color:var(--warn)}.badge.out{background:var(--badbg);color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpis small{display:block;color:var(--muted);font-size:13px}.kpis b{font-size:21px;font-family:Fraunces,Georgia,serif;font-weight:600}
+.pos{color:var(--acc)}.neg{color:var(--bad)}
+.daynav{display:flex;gap:8px;align-items:center;margin-bottom:4px}.daynav input{flex:1;text-align:center}
+.empty{text-align:center;padding:40px 16px}.empty h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:24px}
+.scrim{position:fixed;inset:0;background:rgba(34,22,31,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 12px;font-size:23px;font-family:Fraunces,Georgia,serif;font-weight:600}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:6px 0 10px}
+.size{border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.size b{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:600}.size b small{font-family:Outfit,sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
+.size .p{font-weight:700;color:var(--acc);font-size:18px}.size .u{font-size:13.5px;color:var(--muted)}
+.size:disabled{opacity:.4;cursor:not-allowed}
+.cl{border-bottom:1px solid var(--line);padding:12px 0}
+.cl .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cl .cn{font-weight:600;font-size:17px}.cl .cn small{color:var(--muted);font-weight:400;margin-left:6px}
+.cl .cc{display:grid;grid-template-columns:48px 1fr 48px 1.3fr 48px;gap:6px;align-items:center;margin-top:8px}
+.cl .cc button{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:22px;cursor:pointer}
+.cl .cc input{padding:8px;text-align:center}.cl .lt{text-align:right;font-weight:600;min-width:64px;font-size:18px}
+.tot{display:flex;justify-content:space-between;font-size:26px;font-weight:700;margin-top:10px}
+.tot2{color:var(--muted);text-align:right;margin-bottom:10px}
+.payg label{display:flex;align-items:center;gap:12px;margin-bottom:8px}.payg label input{flex:1;margin-top:0}
+.paystat{padding:14px;border-radius:14px;text-align:center;font-weight:700;margin:4px 0 10px;background:var(--bg);font-size:19px}
+.paystat.ok{background:var(--brand2);color:var(--acc)}.paystat.bad{background:var(--warnbg);color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 84px);transform:translateX(-50%);background:var(--plum);color:var(--cream);padding:12px 18px;border-radius:14px;z-index:40;display:none;max-width:90vw;text-align:center;font-size:16px}
+#toast .tact{background:none;border:0;color:var(--aqua);font-weight:700;margin-left:12px;font-size:16px;text-decoration:underline;cursor:pointer}
+.help{font-size:14.5px;color:var(--muted);margin:4px 0 10px}
+.hint{background:var(--brand2);border-radius:14px;padding:12px 14px;font-size:15.5px;margin-bottom:10px}
+.hist{font-size:14px;color:var(--muted);margin-top:12px}.hist div{display:flex;justify-content:space-between;padding:3px 0}
+textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+details{margin:6px 0 12px}details summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--acc);font-size:16px}
+table.pt{width:100%;border-collapse:collapse;font-size:15.5px}
+table.pt th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:4px 4px 6px}
+table.pt td{padding:4px}table.pt input{min-height:44px;padding:8px;text-align:center}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700;color:var(--brand)}
+#lock{position:fixed;inset:0;z-index:50;background:var(--hdr);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.lockbox{background:var(--card);border-radius:24px;padding:24px;width:100%;max-width:400px}
+.lklogo{display:flex;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:16px;padding:14px;margin-bottom:6px}
+.lockbox h2{margin:14px 0 12px;font-family:Fraunces,Georgia,serif;font-weight:600}.lockbox .btn{margin-top:8px}
+.lockbox input{margin-bottom:8px}.lkerr{color:var(--bad);margin:6px 0}
+.tagline{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--muted);margin:10px 2px 0}
+.prog{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 4px}.prog div{height:100%;background:linear-gradient(90deg,var(--aqua),var(--acc))}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header><div class="hin">
+<div id="logo"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><rect x="46" y="10" width="28" height="18" rx="5" fill="#7FD1C7"/><rect x="53" y="26" width="14" height="12" rx="2" fill="#FBF5EF" opacity=".75"/><rect x="22" y="36" width="76" height="76" rx="26" fill="#FBF5EF"/><text x="60" y="94" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="600" font-size="58" fill="#3A1F3D">&amp;</text><circle cx="92" cy="22" r="7" fill="#F4B69C"/></svg><div class="wm"><b>D<i>&amp;</i>D</b><small>PARFUMS</small></div></div>
+<button class="chip" id="out-btn" data-act="logout" style="display:none"></button>
+<button class="chip rate" id="rate-chip" data-act="rate"></button>
+<button class="chip" id="sync-chip" data-act="go" data-tab="ajustes"></button>
+</div></header>
+<main id="view"></main>
+<div id="cartbar"><div class="cbw"><button class="cb-undo" data-act="undo-add">↶ Deshacer</button><button class="cb-main" data-act="cart-open"><span id="cb-l"></span><span id="cb-r"></span></button></div></div>
+<nav>
+<button data-act="go" data-tab="caja"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Vender</button>
+<button data-act="go" data-tab="inv"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="6" y="7" width="12" height="14" rx="4"/><path d="M9 14h6"/></svg>Inventario</button>
+<button data-act="go" data-tab="cierre"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Ventas</button>
+<button data-act="go" data-tab="invest"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Inversión</button>
+<button data-act="go" data-tab="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
+</nav>
+<div id="lock"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+/* ====== Conexión con Supabase: rellena url y key (clave publicable / anon) ====== */
+var SB={url:'',key:''};
+
+var LS_KEY='ddp.v1',SBK='ddp.sb',SBC='ddp.sbcur',THK='ddp.theme';
+var COLS=['products','sales','entries','expenses','invest','config'];
+var SIZES=[50,100,125,150,200];
+var DEF={id:'main',name:'D&D Parfums',rate:500,round:10,margin:60,lowMl:250,commission:0,dailyPay:0,dailyRent:0,allowNegative:false,
+  sizes:{'50':{usd:8,env:0.6},'100':{usd:14,env:0.9},'125':{usd:16,env:1},'150':{usd:19,env:1.1},'200':{usd:24,env:1.3}},u:0};
+var S={products:{},sales:{},entries:{},expenses:{},invest:{},settings:JSON.parse(JSON.stringify(DEF)),dirty:{}};
+var ui={tab:'caja',q:'',f:'',invQ:'',invF:'',day:dayKey(Date.now()),cart:[],undo:[]};
+var STOCK={},STOCKV=false;
+var DB=null,canWrite=true,flushing=false,flushTimer=null,retryTimer=null,syncState='local',setupShown=false;
+var seen={},sess=null,sbBusy=false,sbFirst=true,sbPollT=null,sbUsers=null,sbUsersLoading=false,lk={step:'login',err:'',busy:false};
+try{sess=JSON.parse(localStorage.getItem(SBK)||'null');}catch(e){}
+
+/* ---------- tema ---------- */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#2A1630':'#3A1F3D');}
+(function(){var t=null;try{t=localStorage.getItem(THK);}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';applyTheme(t);})();
+
+/* ---------- utilidades ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0;}
+function r2(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function r4(n){return Math.round((n+Number.EPSILON)*10000)/10000;}
+function grp(n,d){var s=Number(n).toLocaleString('es',{maximumFractionDigits:d,useGrouping:false}),neg=s[0]==='-';if(neg)s=s.slice(1);var p=s.split(','),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (neg?'-':'')+i+(p[1]?','+p[1]:'');}
+function fmt(n){return grp(r2(n),2);}
+function money(n){return fmt(n)+' CUP';}
+function mCUP(n){return '$'+fmt(n);}
+function mUSD(n){return 'US$'+fmt(n);}
+function mlf(n){return n>=1000?grp(r2(n/1000),2)+' L':grp(Math.round(n),0)+' ml';}
+function dayKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function hhmm(ts){return new Date(ts).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});}
+function shortDate(ts){return new Date(ts).toLocaleDateString('es',{day:'numeric',month:'short'});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function val(id){var e=document.getElementById(id);return e?e.value:'';}
+function rate(){return S.settings.rate>0?S.settings.rate:1;}
+function roundUp(n){var st=S.settings.round||0;if(n<50&&st>1)st=1;return st>0?Math.ceil(n/st-1e-9)*st:r2(n);}
+function sum(a,f){return a.reduce(function(t,x){return t+f(x);},0);}
+function toast(m,label,fn){var t=$('#toast');t.innerHTML=esc(m)+(label?' <button class="tact" data-act="toast-act">'+esc(label)+'</button>':'');toast.fn=fn||null;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none';toast.fn=null;},label?7000:2600);}
+
+/* ---------- modelo de perfumes ----------
+   kind 'granel': fragancia a granel, stock en ml, costo por ml (CUP). Se vende en frascos de 50/100/125/150/200 ml.
+   kind 'premium': frasco sellado de marca, stock en unidades, precio propio. */
+function isPrem(p){return p&&p.kind==='premium';}
+function sizeCfg(ml){var s=(S.settings.sizes||{})[String(ml)]||DEF.sizes[String(ml)]||{usd:0,env:0};return s;}
+function sizeUSD(p,ml){var o=p&&p.pr&&p.pr[ml];return o>0?o:sizeCfg(ml).usd;}
+function sizePrice(p,ml){return roundUp(sizeUSD(p,ml)*rate());}
+function sizeCost(p,ml){return r2(ml*(p.cost||0)+(sizeCfg(ml).env||0)*rate());}
+function premPrice(p){return p.peg!==false&&p.priceUSD>0?roundUp(p.priceUSD*rate()):(p.price||0);}
+function premUSD(p){return p.peg!==false&&p.priceUSD>0?p.priceUSD:r2((p.price||0)/rate());}
+function minOf(p){return p.min>0?p.min:(isPrem(p)?1:(S.settings.lowMl||0));}
+function stockLabel(p,st){return isPrem(p)?(st<=0?'Agotado':fmt(st)+' u.'):(st<=0?'Agotado':mlf(st));}
+
+/* ---------- almacenamiento local ---------- */
+function load(){
+  try{var r=localStorage.getItem(LS_KEY);if(r){var o=JSON.parse(r);['products','sales','entries','expenses','invest','dirty'].forEach(function(k){if(o[k])S[k]=o[k];});if(o.settings)S.settings=o.settings;}}catch(e){}
+  S.settings=Object.assign({},DEF,S.settings);S.settings.sizes=Object.assign({},DEF.sizes,S.settings.sizes||{});
+}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function recOf(key){var p=key.split('/');return p[0]==='config'?S.settings:(S[p[0]]||{})[p[1]];}
+function put(col,rec){
+  var old=col==='config'?S.settings:S[col][rec.id];
+  rec.u=Math.max(Date.now(),((old&&old.u)||0)+1);STOCKV=false;
+  if(col==='config')S.settings=rec;else S[col][rec.id]=rec;
+  S.dirty[col+'/'+rec.id]=1;persist();scheduleFlush();render();
+}
+function saveSettings(ch){put('config',Object.assign({},S.settings,ch));}
+function merge(col,r){
+  if(!r||!r.id)return false;STOCKV=false;
+  if(col==='config'){if((r.u||0)>(S.settings.u||0)){S.settings=Object.assign({},DEF,r);S.settings.sizes=Object.assign({},DEF.sizes,r.sizes||{});delete S.dirty['config/main'];return true;}return false;}
+  if(!S[col])return false;
+  var cur=S[col][r.id];
+  if(!cur||(r.u||0)>(cur.u||0)){S[col][r.id]=r;delete S.dirty[col+'/'+r.id];return true;}
+  return false;
+}
+function itemQ(i){return i.q!=null?i.q:i.qty;}
+function stockMap(){
+  var m={},k,e,s,i;
+  for(k in S.entries){e=S.entries[k];if(e.del)continue;m[e.pid]=(m[e.pid]||0)+e.qty;}
+  for(k in S.sales){s=S.sales[k];if(s.del)continue;for(i=0;i<s.items.length;i++)m[s.items[i].pid]=(m[s.items[i].pid]||0)-itemQ(s.items[i]);}
+  return m;
+}
+function products(){return Object.keys(S.products).map(function(k){return S.products[k];}).filter(function(p){return !p.del;});}
+function stockOf(id){if(!STOCKV){STOCK=stockMap();STOCKV=true;}return r2(STOCK[id]||0);}
+function lowList(){return products().filter(function(p){return stockOf(p.id)<=minOf(p);});}
+
+/* ---------- Supabase: usuarios y sincronización ---------- */
+function sbOn(){return !!(SB.url&&SB.key);}
+function sbSave(){try{if(sess)localStorage.setItem(SBK,JSON.stringify(sess));else localStorage.removeItem(SBK);}catch(e){}}
+async function sbReq(path,opt,token){
+  opt=opt||{};var h={apikey:SB.key,'Content-Type':'application/json',Authorization:'Bearer '+(token||SB.key)};
+  var r=await fetch(SB.url+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  var t=await r.text(),j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok){var er=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Error '+r.status));er.status=r.status;throw er;}
+  return j;
+}
+async function sbFn(body,useToken){
+  var tk=useToken?await sbToken():null;
+  var r=await fetch(SB.url+'/functions/v1/usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+(tk||SB.key)},body:JSON.stringify(body)});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+async function sbToken(){
+  if(!sess)return null;
+  if(sess.exp-Date.now()>60000)return sess.at;
+  try{var j=await sbReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.rt}});
+    sess.at=j.access_token;sess.rt=j.refresh_token;sess.exp=Date.now()+j.expires_in*1000;sbSave();return sess.at;
+  }catch(e){if(e.status&&e.status>=400&&e.status<500){sbLogout();return null;}return sess.at;}
+}
+async function sbLogin(email,pw){
+  var j=await sbReq('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}});
+  var p=await sbReq('/rest/v1/profiles?select=role&id=eq.'+j.user.id,{},j.access_token);
+  if(!p||!p[0])throw new Error('Tu usuario no tiene un rol asignado. Pídele al administrador que lo cree desde Ajustes.');
+  sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,email:email,role:p[0].role};sbSave();
+}
+function sbLogout(){
+  sess=null;sbSave();sbUsers=null;sbFirst=true;if(sbPollT){clearInterval(sbPollT);sbPollT=null;}
+  DB=null;syncState='local';lk={step:'login',err:'',busy:false};try{localStorage.removeItem(SBC);}catch(e){}
+  render();
+}
+async function sbPush(key,rec){
+  var tk=await sbToken();if(!tk)throw new Error('auth');
+  var p=key.split('/'),col=p[0],id=col==='config'?'main':p[1];
+  try{await sbReq('/rest/v1/rpc/put_record',{method:'POST',body:{p_col:col,p_id:id,p_data:rec}},tk);}
+  catch(e){if(e.status===401||e.status===403)throw {code:'denied'};throw e;}
+}
+async function sbPull(){
+  if(sbBusy||!sess)return;sbBusy=true;
+  try{
+    var tk=await sbToken();if(!tk)return;
+    var cur=null;try{cur=localStorage.getItem(SBC);}catch(e){}
+    var from=cur?new Date(new Date(cur).getTime()-5000).toISOString():'1970-01-01T00:00:00Z';
+    var changed=false,more=true,max=cur||'';
+    while(more){
+      var rows=await sbReq('/rest/v1/records?select=col,id,data,srv&srv=gt.'+encodeURIComponent(from)+'&order=srv.asc&limit=1000',{},tk);
+      rows.forEach(function(r){if(!seen[r.col])seen[r.col]={};seen[r.col][r.id]=1;if(merge(r.col,r.data))changed=true;if(!max||r.srv>max)max=r.srv;});
+      more=rows.length===1000;if(more)from=max;
+    }
+    if(max){try{localStorage.setItem(SBC,max);}catch(e){}}
+    if(sbFirst){sbFirst=false;
+      COLS.forEach(function(col){
+        if(col==='config'){if(S.settings.u>0&&!(seen.config&&seen.config.main))S.dirty['config/main']=1;return;}
+        Object.keys(S[col]).forEach(function(id){if(!(seen[col]&&seen[col][id]))S.dirty[col+'/'+id]=1;});
+      });
+      maybeSetup();
+    }
+    syncState='ok';if(changed){persist();render();}else updateSyncChip();
+    scheduleFlush();
+  }catch(e){setSync('error');}
+  finally{sbBusy=false;}
+}
+function sbStart(){
+  if(!sbOn()||!sess)return;
+  DB={doc:function(key){return {set:function(rec){return sbPush(key,rec);}};}};canWrite=true;
+  setSync('connecting');sbPull();
+  if(!sbPollT){
+    sbPollT=setInterval(function(){if(!document.hidden){sbPull();flush();}},20000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&sess){sbPull();flush();}});
+    window.addEventListener('online',function(){if(sess){sbPull();flush();}});
+  }
+}
+async function sbLoadUsers(){
+  if(sbUsersLoading)return;sbUsersLoading=true;
+  try{var tk=await sbToken();sbUsers=await sbReq('/rest/v1/profiles?select=id,email,role&order=created_at.asc',{},tk);}catch(e){sbUsers=sbUsers||[];}
+  sbUsersLoading=false;render();
+}
+function role(){if(!sbOn())return 'admin';return sess?sess.role:null;}
+function renderLock(){
+  var L=$('#lock');if(!L)return;
+  var h='<div class="lockbox"><div class="lklogo">'+$('#logo').innerHTML+'</div><p class="tagline">Tu perfume de marca, más cerca.</p>';
+  var err=lk.err?'<p class="lkerr">'+esc(lk.err)+'</p>':'';
+  if(lk.step==='setup'){
+    h+='<h2>Crear administrador</h2><p class="help">Solo la primera vez. Necesitas el código de configuración.</p><input id="lk-email" type="email" autocomplete="username" placeholder="Correo"><input id="lk-pw" type="password" autocomplete="new-password" placeholder="Contraseña (mínimo 8)"><input id="lk-code" autocomplete="off" placeholder="Código de configuración">'+err+'<button class="btn primary big" data-act="sb-setup"'+(lk.busy?' disabled':'')+'>'+(lk.busy?'Creando…':'Crear y entrar')+'</button><button class="btn big" data-act="sb-show-login">Ya tengo cuenta</button>';
+  }else{
+    h+='<h2>Iniciar sesión</h2><input id="lk-email" type="email" autocomplete="username" placeholder="Correo"><input id="lk-pw" type="password" autocomplete="current-password" placeholder="Contraseña">'+err+'<button class="btn primary big" data-act="sb-login"'+(lk.busy?' disabled':'')+'>'+(lk.busy?'Entrando…':'Entrar')+'</button><button class="btn big" data-act="sb-show-setup">Primera vez: crear administrador</button>';
+  }
+  L.innerHTML=h+'</div>';
+  if(lk.email){var e=$('#lk-email');if(e)e.value=lk.email;}
+}
+function applyRole(){
+  var L=$('#lock'),r=role();
+  if(!r){if(L.style.display!=='flex'){L.style.display='flex';renderLock();}}
+  else if(L.style.display!=='none')L.style.display='none';
+  var seller=r==='seller';
+  if(seller&&ui.tab!=='caja'&&ui.tab!=='cierre')ui.tab='caja';
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){var t=b.dataset.tab;b.style.display=(seller&&t!=='caja'&&t!=='cierre')?'none':'';});
+  var o=$('#out-btn');if(o){o.style.display=sess?'':'none';o.textContent=seller?'🔒 Vendedor · Salir':'🔒 Salir';}
+}
+
+/* ---------- sincronización ---------- */
+function dirtyCount(){return Object.keys(S.dirty).length;}
+function setSync(s){syncState=s;updateSyncChip();}
+function updateSyncChip(){
+  var c=$('#sync-chip');if(!c)return;var t,k='';
+  if(!DB){t='● Solo en este equipo';}
+  else if(syncState==='error'){t='● Sin conexión'+(dirtyCount()?' ('+dirtyCount()+')':'');k='bad';}
+  else if(dirtyCount()){t='● Pendiente ('+dirtyCount()+')';k='warn';}
+  else if(syncState==='ok'){t='● Sincronizado';}
+  else{t='● Conectando…';k='warn';}
+  c.textContent=t;c.className='chip '+k;
+}
+function scheduleFlush(){if(!DB||flushTimer)return;flushTimer=setTimeout(function(){flushTimer=null;flush();},400);}
+function retryLater(){if(retryTimer)return;retryTimer=setTimeout(function(){retryTimer=null;flush();},15000);}
+async function flush(){
+  if(!DB||flushing||!canWrite)return;flushing=true;var failed=false;
+  try{
+    var keys=Object.keys(S.dirty);
+    for(var i=0;i<keys.length;i++){
+      var key=keys[i],rec=recOf(key);if(!rec){delete S.dirty[key];continue;}
+      var u=rec.u;
+      try{await DB.doc(key).set(rec);}
+      catch(e){if(e&&e.code==='denied'){delete S.dirty[key];continue;}failed=true;setSync('error');retryLater();break;}
+      var now=recOf(key);if(now&&now.u===u)delete S.dirty[key];
+    }
+  }finally{flushing=false;persist();if(!failed&&syncState==='error')syncState='ok';updateSyncChip();}
+  if(!failed&&dirtyCount())scheduleFlush();
+}
+
+/* ---------- interfaz base ---------- */
+var rq=0;
+function render(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;doRender();});}
+function doRender(){
+  var act=document.activeElement,keep=null;
+  if(act&&(act.id==='q'||act.id==='invq'))keep={id:act.id,pos:act.selectionStart};
+  STOCKV=false;applyRole();
+  if(sbOn()&&sess&&sess.role==='admin'&&ui.tab==='ajustes'&&sbUsers===null)sbLoadUsers();
+  $('#rate-chip').textContent='US$1 = '+fmt(S.settings.rate);$('#rate-chip').title='Tasa del día: 1 USD = '+fmt(S.settings.rate)+' CUP';
+  var nLow=lowList().length;
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.classList.toggle('on',b.dataset.tab===ui.tab);
+    if(b.dataset.tab==='inv'){var d=b.querySelector('.nd');if(nLow){if(!d){d=document.createElement('span');d.className='nd';b.appendChild(d);}d.textContent=nLow;}else if(d)b.removeChild(d);}
+  });
+  var TT={caja:'Vender',inv:'Inventario',cierre:'Ventas del día',invest:'Inversión',ajustes:'Ajustes'};
+  $('#view').innerHTML='<h1 class="sr-only">'+TT[ui.tab]+'</h1>'+(ui.tab==='caja'?viewCaja():ui.tab==='inv'?viewInv():ui.tab==='cierre'?viewCierre():ui.tab==='invest'?viewInvest():viewAjustes());
+  var cb=$('#cartbar'),n=sum(ui.cart,function(l){return l.qty;});
+  if(ui.tab==='caja'&&ui.cart.length){cb.style.display='block';$('#cb-l').textContent=fmt(n)+(n===1?' perfume':' perfumes');$('#cb-r').textContent='Cobrar '+mCUP(cartTotal())+' ›';}
+  else cb.style.display='none';
+  updateSyncChip();
+  if(keep){var el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.pos,keep.pos);}catch(e){}}}
+}
+function openModal(html){$('#modal-root').innerHTML='<div class="scrim"><div class="sheet">'+html+'</div></div>';}
+function closeModal(){$('#modal-root').innerHTML='';}
+function emptyState(t,d,btn,tab){return '<div class="empty"><h3>'+esc(t)+'</h3><p class="muted">'+esc(d)+'</p>'+(btn?'<button class="btn primary" data-act="go" data-tab="'+tab+'">'+esc(btn)+'</button>':'')+'</div>';}
+function armed(t,label){if(t.dataset.armed)return true;t.dataset.armed='1';var o=t.textContent;t.textContent=label;setTimeout(function(){if(t&&t.isConnected){delete t.dataset.armed;t.textContent=o;}},4000);return false;}
+function row(l,v,c){return '<div class="row '+(c||'')+'"><span>'+l+'</span><span>'+v+'</span></div>';}
+function filterChips(cur,act){
+  var F=[['','Todos'],['granel','Por ml'],['premium','Premium'],['Dama','Dama'],['Caballero','Caballero'],['Unisex','Unisex']];
+  return '<div class="chips">'+F.map(function(f){return '<button class="chip'+(cur===f[0]?' on':'')+'" data-act="'+act+'" data-f="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>';
+}
+function matches(p,f,q){
+  if(f==='granel'&&isPrem(p))return false;if(f==='premium'&&!isPrem(p))return false;
+  if(f&&f!=='granel'&&f!=='premium'&&p.gen!==f)return false;
+  if(!q)return true;
+  return [p.name,p.brand,p.fam,p.gen].join(' ').toLowerCase().indexOf(q)>-1;
+}
+
+/* ---------- VENDER ---------- */
+function minPrice(p){return isPrem(p)?premPrice(p):Math.min.apply(null,SIZES.map(function(ml){return sizePrice(p,ml);}));}
+function cartTotal(){return r2(sum(ui.cart,function(l){return l.qty*l.price;}));}
+function cartUse(pid){return sum(ui.cart.filter(function(l){return l.pid===pid;}),function(l){return l.qty*(l.ml||1);});}
+function viewCaja(){
+  var prods=products();
+  if(!prods.length)return emptyState('Aún no hay perfumes','Agrega tus fragancias en Inventario para empezar a vender.','Ir a Inventario','inv');
+  var q=ui.q.trim().toLowerCase();
+  var list=prods.filter(function(p){return matches(p,ui.f,q);}).sort(function(a,b){return (isPrem(a)-isPrem(b))||a.name.localeCompare(b.name,'es');});
+  var h='<input id="q" placeholder="Buscar perfume, marca o familia…" value="'+esc(ui.q)+'" autocomplete="off" style="margin-bottom:8px">'+filterChips(ui.f,'f');
+  if(!list.length)return h+'<p class="muted center">Sin resultados.</p>';
+  h+='<div class="grid">'+list.map(function(p){
+    var st=stockOf(p.id),prem=isPrem(p),out=(prem?st<1:st<SIZES[0])&&!S.settings.allowNegative;
+    return '<button class="prod'+(prem?' prem':'')+(out?' out':'')+'" data-act="pick" data-id="'+p.id+'">'+(prem?'<span class="tag prem">Premium</span>':'<span class="tag">'+esc(p.gen||'Por ml')+'</span>')+'<b>'+esc(p.name)+'</b><span class="br">'+esc(p.brand||p.fam||'')+'</span><span class="pr">'+(prem?'':'desde ')+mCUP(minPrice(p))+'</span><small>'+stockLabel(p,st)+(prem&&p.ml?' · '+p.ml+' ml':'')+'</small></button>';
+  }).join('')+'</div>';
+  return h;
+}
+function openSizes(p){
+  var st=stockOf(p.id)-cartUse(p.id),neg=S.settings.allowNegative;
+  openModal('<h3>'+esc(p.name)+'</h3><p class="help">'+esc([p.brand,p.fam,p.gen].filter(Boolean).join(' · '))+(p.brand?'':'')+' · Disponible: <b>'+mlf(Math.max(st,0))+'</b></p><div class="sizes">'+SIZES.map(function(ml){
+    var ok=neg||st>=ml;
+    return '<button class="size" data-act="add" data-id="'+p.id+'" data-ml="'+ml+'"'+(ok?'':' disabled')+'><b>'+ml+'<small> ml</small></b><span class="p">'+mCUP(sizePrice(p,ml))+'</span><span class="u">'+mUSD(sizeUSD(p,ml))+(ok?'':' · sin existencia')+'</span></button>';
+  }).join('')+'</div><button class="btn big" data-act="close">Cerrar</button>');
+}
+function addLine(p,ml){
+  var key=p.id+'#'+ml,l=ui.cart.filter(function(x){return x.key===key;})[0];
+  var need=cartUse(p.id)+(ml||1),st=stockOf(p.id);
+  if(!S.settings.allowNegative&&need>st+1e-9){toast('No hay suficiente '+p.name);return false;}
+  pushUndo();
+  if(l)l.qty+=1;else ui.cart.push({key:key,pid:p.id,ml:ml,name:p.name+(ml?' · '+ml+' ml':''),price:ml?sizePrice(p,ml):premPrice(p),qty:1});
+  return true;
+}
+function pushUndo(){ui.undo.push(JSON.stringify(ui.cart));if(ui.undo.length>30)ui.undo.shift();}
+function undoCart(){if(!ui.undo.length){toast('Nada que deshacer');return;}ui.cart=JSON.parse(ui.undo.pop());render();toast('Deshecho');}
+function openCart(){
+  if(!ui.cart.length){toast('El carrito está vacío');return;}
+  openModal('<div style="display:flex;justify-content:space-between;align-items:center"><h3>Cobrar</h3><button class="chip" data-act="cart-clear">Vaciar</button></div><div id="cl"></div><div class="tot"><span>Total</span><b id="ctot"></b></div><div class="tot2" id="ctotusd"></div>'+
+  '<div class="btns"><button class="btn" data-act="pay-cup">Todo en CUP</button><button class="btn" data-act="pay-usd">Todo en USD</button><button class="btn" data-act="pay-tr">Transferencia</button></div>'+
+  '<div class="payg"><label>Efectivo CUP<input id="p-cup" inputmode="decimal" placeholder="0"></label><label>Dólares USD<input id="p-usd" inputmode="decimal" placeholder="0"></label><label>Transfer. CUP<input id="p-tr" inputmode="decimal" placeholder="0"></label></div>'+
+  '<div class="paystat" id="paystat"></div><button class="btn primary big" id="confirm" data-act="sale-confirm">Confirmar venta</button>');
+  refreshCart();
+}
+function refreshCart(){
+  var cl=$('#cl');if(!cl)return;
+  if(!ui.cart.length){closeModal();render();return;}
+  cl.innerHTML=ui.cart.map(function(l,i){
+    return '<div class="cl"><div class="top"><div class="cn">'+esc(l.name)+'</div><span class="lt" data-i="'+i+'"></span></div>'+
+    '<div class="cc"><button data-act="dec" data-i="'+i+'">−</button><input class="lq" data-i="'+i+'" inputmode="numeric" value="'+l.qty+'"><button data-act="inc" data-i="'+i+'">+</button><input class="lp" data-i="'+i+'" inputmode="decimal" value="'+l.price+'" aria-label="Precio"><button data-act="rm" data-i="'+i+'" title="Quitar">✕</button></div></div>';
+  }).join('');
+  refreshTotals();
+}
+function refreshTotals(){
+  var total=cartTotal();
+  if($('#ctot'))$('#ctot').textContent=money(total);
+  if($('#ctotusd'))$('#ctotusd').textContent='≈ '+mUSD(total/rate())+' a tasa '+fmt(rate());
+  ui.cart.forEach(function(l,i){var e=document.querySelector('.lt[data-i="'+i+'"]');if(e)e.textContent=fmt(l.qty*l.price);});
+  var st=$('#paystat');if(!st)return;
+  var cup=num(val('p-cup')),usd=num(val('p-usd')),tr=num(val('p-tr')),paid=cup+usd*rate()+tr,diff=r2(paid-total);
+  var empty=!val('p-cup')&&!val('p-usd')&&!val('p-tr');
+  if(empty){st.className='paystat';st.textContent='Indica cómo paga el cliente';}
+  else if(diff<-0.005){st.className='paystat bad';st.textContent='Falta '+money(-diff);}
+  else{st.className='paystat ok';st.textContent='Vuelto: '+money(diff);}
+  $('#confirm').disabled=empty||diff<-0.005||total<=0;
+}
+function confirmSale(){
+  var lines=ui.cart.filter(function(l){return l.qty>0;});if(!lines.length)return;
+  var total=r2(sum(lines,function(l){return l.qty*l.price;}));
+  var cup=num(val('p-cup')),usd=num(val('p-usd')),tr=num(val('p-tr')),paid=cup+usd*rate()+tr;
+  if(paid<total-0.005)return;
+  if(!S.settings.allowNegative){
+    var need={};lines.forEach(function(l){need[l.pid]=(need[l.pid]||0)+l.qty*(l.ml||1);});
+    for(var pid in need){if(need[pid]>stockOf(pid)+1e-9){var pp=S.products[pid];toast('No hay suficiente '+(pp?pp.name:''));return;}}
+  }
+  var ts=Date.now(),change=r2(Math.max(0,paid-total));
+  var rec={id:uid(),ts:ts,day:dayKey(ts),items:lines.map(function(l){var p=S.products[l.pid]||{};return {pid:l.pid,name:l.name,ml:l.ml||0,qty:l.qty,q:l.qty*(l.ml||1),price:l.price,cost:l.ml?sizeCost(p,l.ml):(p.cost||0)};}),
+    total:total,pay:{cup:cup,usd:usd,tr:tr},change:change,rate:S.settings.rate,by:sess?sess.email:''};
+  var back=JSON.parse(JSON.stringify(lines));
+  put('sales',rec);ui.cart=[];ui.undo=[];closeModal();
+  toast('Venta registrada · Vuelto '+money(change),'Deshacer',function(){
+    var cur=S.sales[rec.id];if(!cur)return;put('sales',Object.assign({},cur,{del:true}));ui.cart=back;ui.tab='caja';render();toast('Venta anulada. Carrito restaurado.');
+  });
+}
+
+/* ---------- INVENTARIO ---------- */
+function viewInv(){
+  var prods=products(),q=ui.invQ.trim().toLowerCase();
+  var h='<div class="bar"><input id="invq" placeholder="Buscar…" value="'+esc(ui.invQ)+'" autocomplete="off"><button class="btn primary" data-act="prod-new">+ Perfume</button></div>';
+  if(!prods.length)return h+emptyState('Inventario vacío','Agrega tus fragancias a granel (por ml) y tus perfumes premium (frasco sellado).')+'<div class="btns"><button class="btn" data-act="import-open">Importar lista</button></div>';
+  var ml=sum(prods.filter(function(p){return !isPrem(p);}),function(p){return Math.max(stockOf(p.id),0);});
+  var un=sum(prods.filter(isPrem),function(p){return Math.max(stockOf(p.id),0);});
+  var val$=sum(prods,function(p){return Math.max(stockOf(p.id),0)*(p.cost||0);});
+  var low=lowList().length;
+  h+='<div class="card kpis"><div><small>A granel</small><b>'+mlf(ml)+'</b></div><div><small>Premium</small><b>'+fmt(un)+' u.</b></div><div><small>Valor a costo</small><b>'+fmt(val$)+'</b></div></div>';
+  if(low)h+='<div class="hint" style="background:var(--warnbg);color:var(--warn)"><b>'+low+' por reponer.</b> Las fragancias avisan cuando bajan de '+mlf(S.settings.lowMl)+' (o del mínimo propio).</div>';
+  h+=filterChips(ui.invF,'invf');
+  var list=prods.filter(function(p){return matches(p,ui.invF,q);}).sort(function(a,b){return (isPrem(a)-isPrem(b))||a.name.localeCompare(b.name,'es');});
+  h+='<div class="card" style="padding:4px 16px">'+(list.length?list.map(function(p){
+    var st=stockOf(p.id),cls=st<=0?'out':st<=minOf(p)?'low':'';
+    var sub=isPrem(p)?'Premium'+(p.ml?' '+p.ml+' ml':'')+' · costo '+fmt(p.cost||0):esc(p.fam||'Fragancia')+' · '+fmt(r2((p.cost||0)*100)/100)+' CUP/ml';
+    var price=isPrem(p)?mCUP(premPrice(p)):'100 ml '+mCUP(sizePrice(p,100));
+    return '<button class="item" data-act="prod-edit" data-id="'+p.id+'"><div><b>'+esc(p.name)+'</b><small>'+(p.brand?esc(p.brand)+' · ':'')+sub+'</small></div><div class="r"><b>'+price+'</b><br><span class="badge '+cls+'">'+stockLabel(p,st)+'</span></div></button>';
+  }).join(''):'<p class="muted">Sin resultados.</p>')+'</div><div class="btns"><button class="btn" data-act="import-open">Importar lista</button></div>';
+  return h;
+}
+var GENS=['Dama','Caballero','Unisex'],FAMS=['Fresca','Cítrica','Floral','Frutal','Amaderada','Oriental','Dulce','Acuática','Aromática'];
+function openProduct(id,kind){
+  var p=id?S.products[id]:null;kind=p?(p.kind||'granel'):(kind||'granel');var prem=kind==='premium';
+  var hist='';
+  if(p){
+    var ev=[];
+    Object.keys(S.entries).forEach(function(k){var e=S.entries[k];if(e.pid===p.id&&!e.del)ev.push({ts:e.ts,l:e.type==='inicial'?'Stock inicial':e.type==='entrada'?'Compra':(e.note||'Ajuste'),q:e.qty});});
+    Object.keys(S.sales).forEach(function(k){var s=S.sales[k];if(s.del)return;s.items.forEach(function(it){if(it.pid===p.id)ev.push({ts:s.ts,l:'Venta'+(it.ml?' '+it.qty+'×'+it.ml+' ml':''),q:-itemQ(it)});});});
+    ev.sort(function(a,b){return b.ts-a.ts;});
+    if(ev.length)hist='<div class="hist"><b>Últimos movimientos</b>'+ev.slice(0,6).map(function(e){return '<div><span>'+shortDate(e.ts)+' · '+esc(e.l)+'</span><span>'+(e.q>0?'+':'')+(prem?fmt(e.q):grp(Math.round(e.q),0)+' ml')+'</span></div>';}).join('')+'</div>';
+  }
+  var sel=function(id,opts,cur,ph){return '<select id="'+id+'"><option value="">'+ph+'</option>'+opts.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select>';};
+  var h='<h3>'+(p?esc(p.name):'Nuevo perfume')+'</h3>';
+  if(!p)h+='<div class="seg"><button data-act="kind" data-k="granel"'+(prem?'':' class="on"')+'>Por ml (granel)</button><button data-act="kind" data-k="premium"'+(prem?' class="on"':'')+'>Premium (sellado)</button></div>';
+  if(p)h+='<p class="help">En existencia: <b>'+stockLabel(p,stockOf(p.id))+'</b></p>';
+  h+='<label>Nombre de la fragancia<input id="f-name" value="'+esc(p?p.name:'')+'" autocomplete="off" placeholder="'+(prem?'Ej.: Eau de Parfum 100 ml':'Ej.: Brisa de Azahar')+'"></label>'+
+  '<label>Marca o casa<input id="f-brand" value="'+esc(p?p.brand||'':'')+'" autocomplete="off" placeholder="Ej.: Carolina Herrera"></label>'+
+  '<div class="fg"><label>Para'+sel('f-gen',GENS,p&&p.gen,'—')+'</label><label>Familia'+sel('f-fam',FAMS,p&&p.fam,'—')+'</label></div>';
+  if(prem){
+    h+='<div class="fg"><label>Costo del frasco<input id="f-cost" inputmode="decimal" value="'+(p?(p.costUSD>0?p.costUSD:p.cost||''):'')+'"></label><label>Moneda<select id="f-ccur"><option value="USD"'+(!p||p.costUSD>0?' selected':'')+'>USD</option><option value="CUP"'+(p&&!(p.costUSD>0)?' selected':'')+'>CUP</option></select></label>'+
+    '<label>Precio de venta (USD)<input id="f-pusd" inputmode="decimal" value="'+(p?premUSD(p):'')+'"></label><label>Tamaño (ml)<input id="f-ml" inputmode="numeric" value="'+(p?p.ml||'':'')+'" placeholder="100"></label></div>'+
+    '<div class="hint" id="f-prev"></div>'+
+    (p?'':'<label>Unidades en existencia<input id="f-stock" inputmode="numeric" placeholder="0"></label>')+
+    '<details><summary>Más opciones</summary><label>Avisar cuando queden (unidades)<input id="f-min" inputmode="numeric" value="'+(p&&p.min?p.min:'')+'" placeholder="1"></label><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="f-peg" style="width:auto;min-height:0"'+(!p||p.peg!==false?' checked':'')+'> Precio atado al dólar (cambia con la tasa)</label><label>Precio fijo en CUP (si no está atado)<input id="f-price" inputmode="decimal" value="'+(p&&p.peg===false?p.price:'')+'"></label></details>';
+  }else{
+    var cu=p&&p.costUSD>0?'USD':'CUP',cv=p?(p.costUSD>0?p.costUSD*1000:(p.cost||0)*1000):'';
+    h+='<div class="fg"><label>Costo por litro<input id="f-cost" inputmode="decimal" value="'+(cv?r2(cv):'')+'"></label><label>Moneda<select id="f-ccur"><option value="USD"'+(cu==='USD'||!p?' selected':'')+'>USD</option><option value="CUP"'+(p&&cu==='CUP'?' selected':'')+'>CUP</option></select></label></div>'+
+    '<div class="hint" id="f-prev"></div>'+
+    (p?'':'<label>Mililitros en existencia<input id="f-stock" inputmode="numeric" placeholder="Ej.: 1000"></label>')+
+    '<details><summary>Precio propio por tamaño (opcional)</summary><p class="help">Déjalo vacío para usar la lista general de Ajustes. Útil para fragancias de mayor calidad.</p><table class="pt"><tr><th>Tamaño</th><th>US$ general</th><th>US$ propio</th></tr>'+SIZES.map(function(ml){return '<tr><td>'+ml+' ml</td><td class="muted">'+fmt(sizeCfg(ml).usd)+'</td><td><input id="f-pr'+ml+'" inputmode="decimal" value="'+(p&&p.pr&&p.pr[ml]>0?p.pr[ml]:'')+'"></td></tr>';}).join('')+'</table>'+
+    '<label style="margin-top:10px">Avisar cuando queden (ml)<input id="f-min" inputmode="numeric" value="'+(p&&p.min?p.min:'')+'" placeholder="'+(S.settings.lowMl||0)+'"></label></details>';
+  }
+  h+='<input type="hidden" id="f-kind" value="'+kind+'"><button class="btn primary big" data-act="prod-save" data-id="'+(p?p.id:'')+'">Guardar</button>';
+  if(p)h+='<div class="btns"><button class="btn ghost" data-act="entry-open" data-id="'+p.id+'">+ Compra</button><button class="btn" data-act="adj-open" data-id="'+p.id+'">Ajuste / merma</button></div><button class="btn danger" data-act="prod-archive" data-id="'+p.id+'">Archivar</button>'+hist;
+  openModal(h);updatePrev();
+  if(!p)setTimeout(function(){var e=$('#f-name');if(e)e.focus();},60);
+}
+function formCostML(){var c=num(val('f-cost')),usd=val('f-ccur')==='USD';return (usd?c*rate():c)/1000;}
+function updatePrev(){
+  var box=$('#f-prev');if(!box)return;var prem=val('f-kind')==='premium';
+  if(prem){
+    var c=num(val('f-cost')),cc=val('f-ccur')==='USD'?c*rate():c,pu=num(val('f-pusd')),pc=roundUp(pu*rate());
+    box.innerHTML=pu>0?'Se vende a <b>'+mCUP(pc)+'</b> hoy'+(cc>0?' · margen <b>'+Math.round((pc/cc-1)*100)+'%</b> · ganas '+mCUP(pc-cc):''):'Indica el precio en USD; el precio en CUP se calcula con la tasa.';
+    return;
+  }
+  var cml=formCostML();
+  if(cml<=0){box.textContent='Indica el costo por litro para ver el margen de cada tamaño.';return;}
+  var fake={cost:cml,pr:{}};SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)fake.pr[ml]=o;});
+  box.innerHTML='Costo: <b>'+fmt(cml)+' CUP/ml</b>. Margen por tamaño (incluye el frasco):<br>'+SIZES.map(function(ml){var pr=sizePrice(fake,ml),co=sizeCost(fake,ml);return ml+' ml · '+mCUP(pr)+' · <b class="'+(pr>co?'pos':'neg')+'">'+(co>0?Math.round((pr/co-1)*100):0)+'%</b>';}).join('<br>');
+}
+function saveProduct(id){
+  var name=val('f-name').trim();if(!name){toast('Falta el nombre');return;}
+  var kind=val('f-kind')==='premium'?'premium':'granel',old=id?S.products[id]:null;
+  var rec=Object.assign({},old||{},{id:id||uid(),kind:kind,name:name,brand:val('f-brand').trim(),gen:val('f-gen'),fam:val('f-fam'),min:num(val('f-min'))});
+  var c=num(val('f-cost')),usd=val('f-ccur')==='USD',st=num(val('f-stock'));
+  if(kind==='premium'){
+    var peg=!!$('#f-peg').checked,pu=num(val('f-pusd')),pc=num(val('f-price'));
+    if(peg&&pu<=0){toast('Indica el precio en USD');return;}
+    if(!peg&&pc<=0)pc=roundUp(pu*rate());
+    Object.assign(rec,{cost:r2(usd?c*rate():c),costUSD:usd?c:0,ml:num(val('f-ml')),peg:peg,priceUSD:pu,price:peg?roundUp(pu*rate()):pc});
+  }else{
+    var pr={};SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)pr[ml]=o;});
+    Object.assign(rec,{cost:r4((usd?c*rate():c)/1000),costUSD:usd?r4(c/1000):0,pr:pr});
+  }
+  put('products',rec);
+  if(!id&&st>0)put('entries',{id:uid(),pid:rec.id,qty:st,type:'inicial',cost:rec.cost,note:'',ts:Date.now()});
+  closeModal();toast('Perfume guardado');
+}
+function openEntry(id){
+  var p=S.products[id];if(!p)return;var prem=isPrem(p);
+  openModal('<h3>Compra · '+esc(p.name)+'</h3><p class="help">En existencia: <b>'+stockLabel(p,stockOf(id))+'</b></p>'+
+  '<div class="fg"><label>'+(prem?'Unidades compradas':'Cantidad comprada')+'<input id="e-qty" inputmode="decimal"></label>'+(prem?'<label>Moneda<select id="e-ccur"><option value="USD">USD</option><option value="CUP">CUP</option></select></label>':'<label>Unidad<select id="e-unit"><option value="l">Litros</option><option value="ml">ml</option></select></label>')+'</div>'+
+  (prem?'':'<label>Moneda<select id="e-ccur"><option value="USD">USD</option><option value="CUP">CUP</option></select></label>')+
+  '<label>Costo total pagado<input id="e-cost" inputmode="decimal"></label><div class="hint" id="esug">Indica cantidad y costo total.</div>'+
+  '<label>Proveedor / nota<input id="e-note" autocomplete="off"></label><button class="btn primary big" data-act="entry-save" data-id="'+id+'">Registrar compra</button>');
+  setTimeout(function(){var e=$('#e-qty');if(e)e.focus();},60);
+}
+function entryCalc(p){
+  var prem=isPrem(p),q=num(val('e-qty'));if(!prem&&val('e-unit')==='l')q*=1000;
+  var t=num(val('e-cost')),usd=val('e-ccur')==='USD',tc=usd?t*rate():t;
+  return {q:q,unit:q>0?tc/q:0,unitUSD:usd&&q>0?t/q:0,total:tc};
+}
+function updateEsug(){
+  var p=S.products[ui.entryId],box=$('#esug');if(!p||!box)return;var e=entryCalc(p);
+  if(e.q<=0||e.total<=0){box.textContent='Indica cantidad y costo total.';return;}
+  var st=Math.max(stockOf(p.id),0),avg=st>0&&p.cost>0?(st*p.cost+e.q*e.unit)/(st+e.q):e.unit;
+  box.innerHTML=isPrem(p)?'Costo por frasco: <b>'+mCUP(e.unit)+'</b> ('+mUSD(e.unit/rate())+')':'Costo: <b>'+fmt(e.unit)+' CUP/ml</b> · nuevo costo promedio <b>'+fmt(avg)+' CUP/ml</b><br>Un frasco de 100 ml te cuesta '+mCUP(sizeCost({cost:avg},100))+' y se vende a '+mCUP(sizePrice(p,100));
+}
+function saveEntry(id){
+  var p=S.products[id];if(!p)return;var e=entryCalc(p);
+  if(e.q<=0){toast('Indica la cantidad');return;}
+  var st=Math.max(stockOf(id),0),avg=e.unit>0?(st>0&&p.cost>0?(st*p.cost+e.q*e.unit)/(st+e.q):e.unit):p.cost;
+  put('entries',{id:uid(),pid:id,qty:e.q,type:'entrada',cost:r4(e.unit),total:r2(e.total),note:val('e-note').trim(),ts:Date.now()});
+  if(e.unit>0)put('products',Object.assign({},p,{cost:isPrem(p)?r2(avg):r4(avg),costUSD:e.unitUSD>0?r4(avg/rate()):0}));
+  closeModal();toast('Compra registrada');
+}
+function openAdj(id){
+  var p=S.products[id];if(!p)return;var u=isPrem(p)?'unidades':'ml';
+  openModal('<h3>Ajuste · '+esc(p.name)+'</h3><p class="help">En existencia: <b>'+stockLabel(p,stockOf(id))+'</b></p><label>Tipo<select id="a-type"><option value="merma">Merma / derrame / prueba (resta)</option><option value="sobrante">Sobrante (suma)</option><option value="conteo">Conteo físico (cantidad real)</option></select></label><label>Cantidad ('+u+')<input id="a-qty" inputmode="decimal"></label><label>Nota<input id="a-note" autocomplete="off"></label><button class="btn primary big" data-act="adj-save" data-id="'+id+'">Aplicar ajuste</button>');
+}
+function saveAdj(id){
+  var t=val('a-type'),q=num(val('a-qty')),cur=stockOf(id),d;
+  if(t==='merma')d=-Math.abs(q);else if(t==='sobrante')d=Math.abs(q);else d=r2(q-cur);
+  if(!d){toast('Sin cambios');return;}
+  var lbl=t==='merma'?'Merma':t==='sobrante'?'Sobrante':'Conteo';
+  put('entries',{id:uid(),pid:id,qty:d,type:'ajuste',cost:0,note:lbl+(val('a-note').trim()?': '+val('a-note').trim():''),ts:Date.now()});
+  closeModal();toast('Ajuste aplicado');
+}
+function openImport(){
+  openModal('<h3>Importar perfumes</h3><p class="help">Una línea por perfume, separada con punto y coma:<br><b>nombre; marca; para; familia; tipo; costo; cantidad; precio USD</b><br>• tipo: <b>ml</b> (granel) o <b>premium</b><br>• granel: costo por <b>litro</b> y cantidad en <b>ml</b><br>• premium: costo por frasco, cantidad en unidades y precio USD<br>Ejemplo: Brisa de Azahar; Casa X; Dama; Floral; ml; 90; 1000<br>Eau de Parfum 100 ml; Casa Y; Caballero; Aromática; premium; 70; 3; 105</p>'+
+  '<label>Los costos están en<select id="i-cur"><option value="USD">USD</option><option value="CUP">CUP</option></select></label><textarea id="imp"></textarea><button class="btn primary big" data-act="import-run">Importar</button>');
+}
+function runImport(){
+  var lines=val('imp').split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);if(!lines.length)return;
+  var usd=val('i-cur')==='USD',n=0;
+  lines.forEach(function(l){
+    var sep=l.indexOf('\t')>-1?'\t':l.indexOf(';')>-1?';':',';
+    var c=l.split(sep).map(function(x){return x.trim();});if(!c[0]||/^nombre$/i.test(c[0]))return;
+    var prem=/prem/i.test(c[4]||''),cost=num(c[5]),q=num(c[6]),id=uid(),gen=GENS.filter(function(g){return g.toLowerCase()===(c[2]||'').toLowerCase();})[0]||'';
+    var rec={id:id,kind:prem?'premium':'granel',name:c[0],brand:c[1]||'',gen:gen,fam:c[3]||'',min:0};
+    if(prem){var pu=num(c[7]);Object.assign(rec,{cost:r2(usd?cost*rate():cost),costUSD:usd?cost:0,peg:true,priceUSD:pu,price:roundUp(pu*rate()),ml:0});}
+    else Object.assign(rec,{cost:r4((usd?cost*rate():cost)/1000),costUSD:usd?r4(cost/1000):0,pr:{}});
+    put('products',rec);
+    if(q>0)put('entries',{id:uid(),pid:id,qty:q,type:'inicial',cost:rec.cost,note:'',ts:Date.now()});
+    n++;
+  });
+  closeModal();toast(n+' perfumes importados');
+}
+
+/* ---------- VENTAS DEL DÍA ---------- */
+function shiftDay(n){var d=new Date(ui.day+'T12:00:00');d.setDate(d.getDate()+n);ui.day=dayKey(d.getTime());}
+function dayStats(day){
+  var today=dayKey(Date.now());
+  var sales=Object.keys(S.sales).map(function(k){return S.sales[k];}).filter(function(s){return !s.del&&s.day===day;}).sort(function(a,b){return b.ts-a.ts;});
+  var exps=Object.keys(S.expenses).map(function(k){return S.expenses[k];}).filter(function(e){return !e.del&&e.day===day;}).sort(function(a,b){return b.ts-a.ts;});
+  var total=r2(sum(sales,function(s){return s.total;}));
+  var cogs=r2(sum(sales,function(s){return sum(s.items,function(i){return i.qty*(i.cost||0);});}));
+  var gross=r2(total-cogs);
+  var cupNet=r2(sum(sales,function(s){return s.pay.cup-s.change;})),usd=r2(sum(sales,function(s){return s.pay.usd;})),tr=r2(sum(sales,function(s){return s.pay.tr;}));
+  var comm=r2(total*(S.settings.commission||0)/100),fixedOn=total>0||day===today;
+  var pay=fixedOn?(S.settings.dailyPay||0):0,rent=fixedOn?(S.settings.dailyRent||0):0,ex=r2(sum(exps,function(e){return e.amount;}));
+  return {sales:sales,exps:exps,total:total,cogs:cogs,gross:gross,cupNet:cupNet,usd:usd,tr:tr,comm:comm,pay:pay,rent:rent,ex:ex,net:r2(gross-comm-pay-rent-ex)};
+}
+function viewCierre(){
+  var D=dayStats(ui.day),label=new Date(ui.day+'T12:00:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var bySize={},agg={},mlSold=0,bottles=0;
+  D.sales.forEach(function(s){s.items.forEach(function(i){
+    var k=i.ml?i.ml+' ml':'Premium';var b=bySize[k]||(bySize[k]={q:0,m:0});b.q+=i.qty;b.m+=i.qty*i.price;bottles+=i.qty;if(i.ml)mlSold+=i.qty*i.ml;
+    var n=(i.name||'').replace(/ · \d+ ml$/,'');var a=agg[n]||(agg[n]={q:0,m:0});a.q+=i.qty;a.m+=i.qty*i.price;});});
+  var top=Object.keys(agg).map(function(k){return {n:k,q:agg[k].q,m:agg[k].m};}).sort(function(a,b){return b.m-a.m;}).slice(0,5);
+  var sizeKeys=SIZES.map(function(m){return m+' ml';}).concat(['Premium']).filter(function(k){return bySize[k];});
+  var low=lowList().sort(function(a,b){return stockOf(a.id)-stockOf(b.id);}),admin=role()==='admin';
+  var h='<div class="daynav"><button class="btn" data-act="day-prev">‹</button><input type="date" id="dayin" value="'+ui.day+'"><button class="btn" data-act="day-next">›</button><button class="btn" data-act="day-today">Hoy</button></div><div class="muted center cap">'+esc(label)+'</div>';
+  h+='<div class="card kpis"><div><small>Ventas CUP</small><b>'+fmt(D.total)+'</b></div><div><small>Frascos</small><b>'+fmt(bottles)+'</b></div><div><small>'+(admin?'Ganancia neta':'≈ USD')+'</small><b class="'+(admin?(D.net>=0?'pos':'neg'):'')+'">'+fmt(admin?D.net:D.total/rate())+'</b></div></div>';
+  h+='<div class="card"><h4>Cuadre de caja</h4>'+row('Efectivo CUP (neto de vueltos)',fmt(D.cupNet))+row('Dólares recibidos',fmt(D.usd)+' USD')+row('Transferencias',fmt(D.tr)+' CUP')+'</div>';
+  if(sizeKeys.length)h+='<div class="card"><h4>Por presentación</h4>'+sizeKeys.map(function(k){return row(k,fmt(bySize[k].q)+(bySize[k].q===1?' frasco · ':' frascos · ')+fmt(bySize[k].m));}).join('')+(mlSold?row('Perfume a granel servido',mlf(mlSold),'sum'):'')+'</div>';
+  if(admin)h+='<div class="card"><h4>Ganancia del día</h4>'+row('Ventas',money(D.total))+row('− Costo (perfume + frasco)',money(D.cogs),'sub')+row('Ganancia bruta',money(D.gross)+(D.total>0?' · '+Math.round(D.gross/D.total*100)+'%':''),'sum')+
+    (D.comm?row('− Comisión ('+fmt(S.settings.commission)+'%)',money(D.comm),'sub'):'')+(D.pay?row('− Salario diario',money(D.pay),'sub'):'')+(D.rent?row('− Renta diaria',money(D.rent),'sub'):'')+(D.ex?row('− Gastos',money(D.ex),'sub'):'')+
+    row('Ganancia neta','<span class="'+(D.net>=0?'pos':'neg')+'">'+money(D.net)+'</span>','sum')+'</div>';
+  h+='<div class="card"><h4>Gastos del día</h4>'+(D.exps.length?D.exps.map(function(e){return '<div class="row"><span>'+esc(e.desc)+'</span><span>'+money(e.amount)+' <button class="chip" data-act="exp-del" data-id="'+e.id+'">✕</button></span></div>';}).join(''):'<p class="muted" style="margin:0 0 6px">Sin gastos registrados.</p>')+'<button class="btn ghost" data-act="exp-new">+ Gasto</button></div>';
+  if(top.length)h+='<div class="card"><h4>Más vendidos</h4>'+top.map(function(t){return row(esc(t.n),fmt(t.q)+' · '+fmt(t.m));}).join('')+'</div>';
+  if(D.sales.length)h+='<div class="card" style="padding:4px 16px"><h4 style="margin-top:12px">Tickets</h4>'+D.sales.map(function(s){var n=s.items.length;return '<button class="item" data-act="ticket" data-id="'+s.id+'"><div><b>'+hhmm(s.ts)+'</b><small>'+esc(s.items.slice(0,2).map(function(i){return i.name;}).join(', '))+(n>2?' +'+(n-2):'')+'</small></div><b>'+fmt(s.total)+'</b></button>';}).join('')+'</div>';
+  if(low.length)h+='<div class="card"><h4>Por reponer</h4>'+low.slice(0,12).map(function(p){var st=stockOf(p.id);return row(esc(p.name),'<span class="badge '+(st<=0?'out':'low')+'">'+stockLabel(p,st)+'</span>');}).join('')+(low.length>12?'<p class="muted" style="margin:6px 0 0">y '+(low.length-12)+' más…</p>':'')+'</div>';
+  return h;
+}
+function openTicket(id){
+  var s=S.sales[id];if(!s)return;
+  openModal('<h3>Ticket · '+hhmm(s.ts)+'</h3>'+s.items.map(function(i){return row(esc(i.name)+' <span class="muted">× '+fmt(i.qty)+'</span>',fmt(i.qty*i.price));}).join('')+row('Total',money(s.total),'sum')+
+  '<div class="help" style="margin-top:8px">Pagó: '+[s.pay.cup?fmt(s.pay.cup)+' CUP efectivo':'',s.pay.usd?fmt(s.pay.usd)+' USD (tasa '+fmt(s.rate)+')':'',s.pay.tr?fmt(s.pay.tr)+' CUP transferencia':''].filter(Boolean).join(' + ')+(s.change?' · vuelto '+fmt(s.change)+' CUP':'')+(s.by?'<br>Vendió: '+esc(s.by):'')+'</div>'+
+  '<button class="btn danger big" data-act="void" data-id="'+id+'">Anular venta</button>');
+}
+function openExpense(){
+  openModal('<h3>Nuevo gasto</h3><label>Descripción<input id="x-desc" autocomplete="off" placeholder="Frascos, transporte, bolsas, luz…"></label><label>Monto (CUP)<input id="x-amt" inputmode="decimal"></label><button class="btn primary big" data-act="exp-save">Guardar gasto</button>');
+  setTimeout(function(){var e=$('#x-desc');if(e)e.focus();},60);
+}
+
+/* ---------- INVERSIÓN ---------- */
+function investList(kind){return Object.keys(S.invest).map(function(k){return S.invest[k];}).filter(function(r){return !r.del&&r.kind===kind;}).sort(function(a,b){return a.ts-b.ts;});}
+function mercInicial(){var t=0,n={},k,e;for(k in S.entries){e=S.entries[k];if(e.del||e.type==='ajuste')continue;if(e.type==='inicial'){t+=e.qty*(e.cost||0);n[e.pid]=1;}}return {total:r2(t),n:Object.keys(n).length};}
+function profitToDate(){
+  var days={},k;for(k in S.sales){if(!S.sales[k].del)days[S.sales[k].day]=1;}for(k in S.expenses){if(!S.expenses[k].del)days[S.expenses[k].day]=1;}
+  return r2(sum(Object.keys(days),function(d){return dayStats(d).net;}));
+}
+function whoNames(){var o={},a=[];investList('aporte').forEach(function(r){if(r.who&&!o[r.who]){o[r.who]=1;a.push(r.who);}});return a;}
+function viewInvest(){
+  var ap=investList('aporte'),ga=investList('gasto'),mi=mercInicial();
+  var tAp=r2(sum(ap,function(a){return a.amount;})),tUsd=r2(sum(ap,function(a){return a.usd||0;})),tGa=r2(sum(ga,function(g){return g.amount;}));
+  var tInv=r2(tGa+mi.total),diff=r2(tAp-tInv),prof=profitToDate(),pend=r2(tInv-prof);
+  var pct=tInv>0?Math.max(0,Math.min(100,Math.round(prof/tInv*100))):0;
+  var h='<div class="card kpis"><div><small>Aportado</small><b>'+fmt(tAp)+'</b></div><div><small>Invertido</small><b>'+fmt(tInv)+'</b></div><div><small>Diferencia</small><b class="'+(diff>=0?'pos':'neg')+'">'+fmt(diff)+'</b></div></div>';
+  h+='<p class="help center">≈ '+mUSD(tInv/rate())+' invertidos a la tasa de hoy</p>';
+  if(diff<0)h+='<div class="hint" style="background:var(--warnbg);color:var(--warn)"><b>Falta cuadrar '+money(-diff)+'.</b> Lo invertido supera lo aportado. Registra los aportes que faltan.</div>';
+  var groups={},order=[],named=false;
+  ap.forEach(function(a){var k=a.who||'Sin nombre';if(a.who)named=true;if(!groups[k]){groups[k]={m:0,u:0};order.push(k);}groups[k].m+=a.amount;groups[k].u+=a.usd||0;});
+  if(named&&tAp>0)h+='<div class="card"><h4>Por inversionista</h4>'+order.map(function(k){var g=groups[k];return row('<b>'+esc(k)+'</b> <small class="muted">'+Math.round(g.m/tAp*100)+'%</small>',money(g.m)+(g.u?' · '+fmt(g.u)+' USD':''));}).join('')+'</div>';
+  h+='<div class="card"><h4>Aportes de capital</h4>'+(ap.length?ap.map(function(a){
+    return '<button class="item" data-act="inv-edit" data-id="'+a.id+'"><div><b>'+esc(a.who||a.desc)+'</b><small>'+(a.who?esc(a.desc)+' · ':'')+shortDate(a.ts)+(a.usd?' · '+fmt(a.usd)+' USD × '+fmt(a.rate):'')+'</small></div><b>'+money(a.amount)+'</b></button>';
+  }).join('')+row('Total aportado',money(tAp)+(tUsd?' · '+fmt(tUsd)+' USD':''),'sum'):'<p class="muted" style="margin:0 0 6px">Aún no hay aportes.</p>')+'<button class="btn ghost" data-act="inv-aporte" style="width:100%;margin-top:8px">+ Agregar aporte</button></div>';
+  h+='<div class="card"><h4>En qué se invirtió</h4>'+ga.map(function(g){
+    return '<button class="item" data-act="inv-edit" data-id="'+g.id+'"><div><b>'+esc(g.desc)+'</b><small>'+shortDate(g.ts)+'</small></div><b>'+money(g.amount)+'</b></button>';
+  }).join('')+(mi.n?row('Perfumes iniciales <small class="muted">('+mi.n+')</small>',money(mi.total)):'')+row('Total invertido',money(tInv),'sum')+'<button class="btn ghost" data-act="inv-gasto" style="width:100%;margin-top:8px">+ Agregar gasto de inversión</button></div>';
+  h+='<div class="card"><h4>Recuperación de la inversión</h4>'+row('Ganancia neta acumulada','<span class="'+(prof>=0?'pos':'neg')+'">'+money(prof)+'</span>')+row('Por recuperar',money(Math.max(pend,0)),'sum')+
+    '<div class="prog"><div style="width:'+pct+'%"></div></div><div class="muted" style="font-size:14px">'+(tInv>0&&prof>=tInv?'Inversión recuperada 🎉':pct+'% recuperado')+'</div></div>';
+  return h;
+}
+function openAporte(id){
+  var r=id?S.invest[id]:null,usd=r?r.usd>0:true;
+  openModal('<h3>'+(r?'Editar aporte':'Nuevo aporte')+'</h3><label>Inversionista<input id="v-who" list="whos" autocomplete="off" placeholder="Nombre" value="'+esc(r?r.who||'':'')+'"></label><datalist id="whos">'+whoNames().map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'+
+  '<label>Descripción<input id="v-desc" autocomplete="off" placeholder="Capital inicial, préstamo…" value="'+esc(r?r.desc:'')+'"></label>'+
+  '<div class="fg"><label>Monto<input id="v-amt" inputmode="decimal" value="'+(r?(usd?r.usd:r.amount):'')+'"></label><label>Moneda<select id="v-cur"><option value="USD"'+(usd?' selected':'')+'>USD</option><option value="CUP"'+(usd?'':' selected')+'>CUP</option></select></label></div>'+
+  '<label id="v-rl" style="display:'+(usd?'block':'none')+'">Tasa de cambio (CUP por USD)<input id="v-rate" inputmode="decimal" value="'+(r&&r.usd?r.rate:S.settings.rate)+'"></label><div class="help" id="v-prev"></div>'+
+  '<button class="btn primary big" data-act="aporte-save" data-id="'+(r?r.id:'')+'">Guardar aporte</button>'+(r?'<div class="btns"><button class="btn danger" data-act="inv-del" data-id="'+r.id+'">Eliminar aporte</button></div>':''));
+  updateAp();
+}
+function updateAp(){var usd=val('v-cur')==='USD',rl=$('#v-rl');if(rl)rl.style.display=usd?'block':'none';var a=num(val('v-amt')),r=num(val('v-rate')),pv=$('#v-prev');if(pv)pv.textContent=usd&&a>0&&r>0?'= '+money(a*r):'';}
+function saveAporte(id){
+  var who=val('v-who').trim(),d=val('v-desc').trim(),a=num(val('v-amt')),usd=val('v-cur')==='USD',r=num(val('v-rate'));
+  if(a<=0||(usd&&r<=0)){toast('Revisa el monto y la tasa');return;}
+  var old=id?S.invest[id]:null,ts=old?old.ts:Date.now();
+  put('invest',Object.assign({},old||{},{id:id||uid(),kind:'aporte',ts:ts,day:dayKey(ts),who:who,desc:d||'Aporte',amount:r2(usd?a*r:a),usd:usd?a:0,rate:usd?r:0}));
+  closeModal();toast('Aporte guardado');
+}
+function openGastoInv(id){
+  var r=id?S.invest[id]:null,usd=r?r.usd>0:false;
+  openModal('<h3>'+(r?'Editar gasto':'Gasto de inversión')+'</h3><label>Descripción<input id="g-desc" autocomplete="off" placeholder="Vitrina, frascos, atomizadores, local…" value="'+esc(r?r.desc:'')+'"></label>'+
+  '<div class="fg"><label>Monto<input id="g-amt" inputmode="decimal" value="'+(r?(usd?r.usd:r.amount):'')+'"></label><label>Moneda<select id="g-cur"><option value="CUP"'+(usd?'':' selected')+'>CUP</option><option value="USD"'+(usd?' selected':'')+'>USD</option></select></label></div>'+
+  '<button class="btn primary big" data-act="gasto-save" data-id="'+(r?r.id:'')+'">Guardar gasto</button>'+(r?'<div class="btns"><button class="btn danger" data-act="inv-del" data-id="'+r.id+'">Eliminar gasto</button></div>':''));
+}
+function saveGastoInv(id){
+  var d=val('g-desc').trim(),a=num(val('g-amt')),usd=val('g-cur')==='USD';
+  if(!d||a<=0){toast('Completa descripción y monto');return;}
+  var old=id?S.invest[id]:null,ts=old?old.ts:Date.now();
+  put('invest',Object.assign({},old||{},{id:id||uid(),kind:'gasto',ts:ts,day:dayKey(ts),desc:d,amount:r2(usd?a*rate():a),usd:usd?a:0,rate:usd?rate():0}));
+  closeModal();toast('Gasto guardado');
+}
+
+/* ---------- AJUSTES ---------- */
+function usersCard(){
+  var h='<div class="card"><h4>Usuarios</h4><p class="help">El administrador ve todo. El vendedor solo ve Vender y Ventas del día.</p>';
+  if(sbUsers===null)h+='<p class="muted">Cargando…</p>';
+  else h+=sbUsers.map(function(u){return '<div class="row"><span>'+esc(u.email)+' <small class="muted">· '+(u.role==='admin'?'administrador':'vendedor')+'</small></span><span>'+(sess&&u.id===sess.uid?'<small class="muted">tú</small>':'<button class="chip" data-act="user-pass" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Contraseña</button> <button class="chip" data-act="user-del" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">✕</button>')+'</span></div>';}).join('');
+  return h+'<button class="btn ghost" data-act="user-new" style="width:100%;margin-top:8px">+ Agregar usuario</button></div>';
+}
+function viewAjustes(){
+  var s=S.settings,dark=document.documentElement.getAttribute('data-theme')==='dark';
+  var cloud=!sbOn()?'Sin nube: todo se guarda en este equipo. Haz respaldos con regularidad.':'Conectado a Supabase como '+esc(sess?sess.email:'')+'. Los cambios hechos sin internet se envían al volver la conexión.';
+  return '<div class="card"><h4>Lista de precios por tamaño</h4><p class="help">Precio de venta en <b>USD</b>: el precio en CUP se calcula solo con la tasa del día. «Frasco» es lo que te cuesta el envase (USD) y entra en el margen.</p><table class="pt"><tr><th>Tamaño</th><th>Precio US$</th><th>Frasco US$</th><th>Hoy CUP</th></tr>'+
+    SIZES.map(function(ml){var c=sizeCfg(ml);return '<tr><td><b>'+ml+' ml</b></td><td><input id="sz-u'+ml+'" inputmode="decimal" value="'+c.usd+'"></td><td><input id="sz-e'+ml+'" inputmode="decimal" value="'+(c.env||0)+'"></td><td class="muted">'+fmt(roundUp(c.usd*rate()))+'</td></tr>';}).join('')+
+    '</table><button class="btn primary big" data-act="sizes-save" style="margin-top:10px">Guardar precios</button></div>'+
+  '<div class="card"><h4>Negocio</h4><label>Nombre<input id="s-name" value="'+esc(s.name)+'"></label>'+
+  '<div class="fg"><label>Tasa (1 USD = … CUP)<input id="s-rate" inputmode="decimal" value="'+s.rate+'"></label><label>Redondear precios a (CUP)<input id="s-round" inputmode="decimal" value="'+s.round+'"></label>'+
+  '<label>Avisar granel bajo (ml)<input id="s-low" inputmode="decimal" value="'+(s.lowMl||0)+'"></label><label>Comisión vendedor (%)<input id="s-comm" inputmode="decimal" value="'+(s.commission||0)+'"></label>'+
+  '<label>Salario diario (CUP)<input id="s-pay" inputmode="decimal" value="'+(s.dailyPay||0)+'"></label><label>Renta diaria (CUP)<input id="s-rent" inputmode="decimal" value="'+(s.dailyRent||0)+'"></label></div>'+
+  '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="s-neg" style="width:auto;min-height:0" '+(s.allowNegative?'checked':'')+'> Permitir vender sin existencias</label>'+
+  '<button class="btn primary big" data-act="settings-save">Guardar ajustes</button></div>'+
+  (sbOn()&&sess&&sess.role==='admin'?usersCard():'')+
+  '<div class="card"><h4>Apariencia</h4><div class="btns"><button class="btn'+(dark?'':' primary')+'" data-act="theme-set" data-t="light">☀️ Claro</button><button class="btn'+(dark?' primary':'')+'" data-act="theme-set" data-t="dark">🌙 Oscuro</button></div></div>'+
+  '<div class="card"><h4>Sincronización</h4><p class="help">'+cloud+'</p>'+(DB?'<button class="btn" data-act="sync-now">Sincronizar ahora</button>':'')+'</div>'+
+  '<div class="card"><h4>Respaldo</h4><p class="help">Guarda una copia de todos tus datos.</p><div class="btns"><button class="btn" data-act="backup-dl">Descargar respaldo</button><button class="btn" data-act="csv-dl">Ventas (.csv)</button></div><label>Restaurar desde archivo<input type="file" id="restorefile" accept=".json,application/json"></label></div>'+
+  '<p class="tagline center">D&amp;D Parfums · Tu perfume de marca, más cerca.</p>';
+}
+function backupText(){return JSON.stringify({v:1,exported:Date.now(),products:S.products,sales:S.sales,entries:S.entries,expenses:S.expenses,invest:S.invest,settings:S.settings});}
+function salesCSV(){
+  var rows=[['fecha','hora','perfume','tamano_ml','frascos','precio_cup','subtotal_cup','costo_unit_cup','tasa']];
+  Object.keys(S.sales).map(function(k){return S.sales[k];}).filter(function(s){return !s.del;}).sort(function(a,b){return a.ts-b.ts;}).forEach(function(s){s.items.forEach(function(i){rows.push([s.day,hhmm(s.ts),i.name,i.ml||'premium',i.qty,i.price,r2(i.qty*i.price),i.cost||0,s.rate]);});});
+  return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+}
+function download(name,text,mime){try{var b=new Blob([text],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast('Descarga iniciada');}catch(e){toast('No se pudo descargar');}}
+function restore(file){
+  var fr=new FileReader();
+  fr.onload=function(){try{var o=JSON.parse(fr.result),n=0;
+    ['products','sales','entries','expenses','invest'].forEach(function(c){var m=o[c]||{};Object.keys(m).forEach(function(id){if(merge(c,m[id])){S.dirty[c+'/'+id]=1;n++;}});});
+    if(o.settings&&merge('config',o.settings)){S.dirty['config/main']=1;n++;}
+    persist();scheduleFlush();render();toast(n+' registros restaurados');}catch(e){toast('Archivo no válido');}};
+  fr.readAsText(file);
+}
+function maybeSetup(){
+  if(setupShown||S.settings.u>0||role()!=='admin')return;setupShown=true;
+  openModal('<h3>Bienvenida a D&amp;D Parfums</h3><p class="help">Un dato para empezar. Revisa luego la lista de precios por tamaño en Ajustes.</p><label>Tasa del día (1 USD = … CUP)<input id="w-rate" inputmode="decimal" value="'+S.settings.rate+'"></label><button class="btn primary big" data-act="setup-save">Empezar</button>');
+}
+
+/* ---------- eventos ---------- */
+var H={
+  go:function(t){if(role()==='seller'&&t.dataset.tab!=='caja'&&t.dataset.tab!=='cierre')return;ui.tab=t.dataset.tab;closeModal();render();window.scrollTo(0,0);},
+  f:function(t){ui.f=t.dataset.f;render();},invf:function(t){ui.invF=t.dataset.f;render();},
+  pick:function(t){var p=S.products[t.dataset.id];if(!p)return;if(isPrem(p)){if(addLine(p,0))render();}else openSizes(p);},
+  add:function(t){var p=S.products[t.dataset.id];if(!p)return;if(addLine(p,+t.dataset.ml)){closeModal();render();toast(p.name+' · '+t.dataset.ml+' ml agregado');}},
+  'undo-add':undoCart,
+  rm:function(t){var i=+t.dataset.i;if(!ui.cart[i])return;pushUndo();ui.cart.splice(i,1);refreshCart();render();},
+  'cart-clear':function(t){if(!armed(t,'¿Vaciar? Toca otra vez'))return;pushUndo();ui.cart=[];closeModal();render();toast('Carrito vaciado','Deshacer',undoCart);},
+  'toast-act':function(){var f=toast.fn;toast.fn=null;$('#toast').style.display='none';if(f)f();},
+  'cart-open':openCart,
+  inc:function(t){var l=ui.cart[+t.dataset.i];if(!l)return;var st=stockOf(l.pid);if(!S.settings.allowNegative&&cartUse(l.pid)+(l.ml||1)>st+1e-9){toast('No hay más existencia');return;}l.qty+=1;refreshCart();render();},
+  dec:function(t){var i=+t.dataset.i,l=ui.cart[i];if(!l)return;if(l.qty-1<=0){pushUndo();ui.cart.splice(i,1);}else l.qty-=1;refreshCart();render();},
+  'pay-cup':function(){$('#p-cup').value=r2(cartTotal());$('#p-usd').value='';$('#p-tr').value='';refreshTotals();},
+  'pay-usd':function(){$('#p-usd').value=Math.ceil(cartTotal()/rate()*100)/100;$('#p-cup').value='';$('#p-tr').value='';refreshTotals();},
+  'pay-tr':function(){$('#p-tr').value=r2(cartTotal());$('#p-cup').value='';$('#p-usd').value='';refreshTotals();},
+  'sale-confirm':confirmSale,
+  rate:function(){if(role()!=='admin'){toast('Solo el administrador cambia la tasa');return;}openModal('<h3>Tasa del día</h3><p class="help">Los precios en CUP de toda la tienda se recalculan con esta tasa.</p><label>1 USD = … CUP<input id="r-rate" inputmode="decimal" value="'+S.settings.rate+'"></label><button class="btn primary big" data-act="rate-save">Guardar</button>');setTimeout(function(){var e=$('#r-rate');if(e){e.focus();e.select();}},60);},
+  'rate-save':function(){var r=num(val('r-rate'));if(r<=0){toast('Tasa no válida');return;}saveSettings({rate:r});ui.cart.forEach(function(l){var p=S.products[l.pid];if(p)l.price=l.ml?sizePrice(p,l.ml):premPrice(p);});closeModal();toast('Tasa actualizada · precios recalculados');},
+  kind:function(t){openProduct(null,t.dataset.k);},
+  'prod-new':function(){openProduct(null,'granel');},
+  'prod-edit':function(t){openProduct(t.dataset.id);},
+  'prod-save':function(t){saveProduct(t.dataset.id||null);},
+  'prod-archive':function(t){if(!armed(t,'¿Seguro? Toca de nuevo'))return;var p=S.products[t.dataset.id];if(p)put('products',Object.assign({},p,{del:true}));closeModal();toast('Perfume archivado');},
+  'entry-open':function(t){ui.entryId=t.dataset.id;openEntry(t.dataset.id);},
+  'entry-save':function(t){saveEntry(t.dataset.id);},
+  'adj-open':function(t){openAdj(t.dataset.id);},'adj-save':function(t){saveAdj(t.dataset.id);},
+  close:closeModal,
+  'inv-aporte':function(){openAporte(null);},'inv-gasto':function(){openGastoInv(null);},
+  'aporte-save':function(t){saveAporte(t.dataset.id||null);},'gasto-save':function(t){saveGastoInv(t.dataset.id||null);},
+  'inv-edit':function(t){var r=S.invest[t.dataset.id];if(!r)return;if(r.kind==='aporte')openAporte(r.id);else openGastoInv(r.id);},
+  'inv-del':function(t){if(!armed(t,'¿Seguro? Toca de nuevo'))return;var r=S.invest[t.dataset.id];if(r)put('invest',Object.assign({},r,{del:true}));closeModal();toast('Eliminado');},
+  'import-open':openImport,'import-run':runImport,
+  'day-prev':function(){shiftDay(-1);render();},'day-next':function(){shiftDay(1);render();},'day-today':function(){ui.day=dayKey(Date.now());render();},
+  'exp-new':openExpense,
+  'exp-save':function(){var d=val('x-desc').trim(),a=num(val('x-amt'));if(!d||a<=0){toast('Completa descripción y monto');return;}put('expenses',{id:uid(),ts:Date.now(),day:ui.day,desc:d,amount:a});closeModal();toast('Gasto guardado');},
+  'exp-del':function(t){var e=S.expenses[t.dataset.id];if(e)put('expenses',Object.assign({},e,{del:true}));},
+  ticket:function(t){openTicket(t.dataset.id);},
+  'void':function(t){if(!armed(t,'¿Seguro? Toca de nuevo'))return;var s=S.sales[t.dataset.id];if(s)put('sales',Object.assign({},s,{del:true}));closeModal();toast('Venta anulada');},
+  'sizes-save':function(){var sz={};SIZES.forEach(function(ml){sz[ml]={usd:num(val('sz-u'+ml)),env:num(val('sz-e'+ml))};});saveSettings({sizes:sz});toast('Lista de precios guardada');},
+  'settings-save':function(){var r=num(val('s-rate'));if(r<=0){toast('La tasa debe ser mayor que 0');return;}
+    saveSettings({name:val('s-name').trim()||'D&D Parfums',rate:r,round:num(val('s-round')),lowMl:num(val('s-low')),commission:num(val('s-comm')),dailyPay:num(val('s-pay')),dailyRent:num(val('s-rent')),allowNegative:!!$('#s-neg').checked});toast('Ajustes guardados');},
+  'sync-now':function(){if(!DB)return;sbPull();flush();toast('Sincronizando…');},
+  'backup-dl':function(){download('respaldo-ddparfums-'+dayKey(Date.now())+'.json',backupText(),'application/json');},
+  'csv-dl':function(){download('ventas-ddparfums-'+dayKey(Date.now())+'.csv',salesCSV(),'text/csv');},
+  'theme-set':function(el){var t=el.dataset.t==='dark'?'dark':'light';applyTheme(t);try{localStorage.setItem(THK,t);}catch(e){}render();},
+  'setup-save':function(){var r=num(val('w-rate'));if(r<=0){toast('Indica la tasa');return;}saveSettings({rate:r});closeModal();},
+  'sb-login':async function(){var em=val('lk-email').trim(),pw=val('lk-pw');lk.email=em;if(!em||!pw){lk.err='Escribe correo y contraseña';renderLock();return;}
+    lk.busy=true;lk.err='';renderLock();try{await sbLogin(em,pw);lk.busy=false;sbStart();render();}catch(e){lk.busy=false;lk.err=e.message==='Invalid login credentials'?'Correo o contraseña incorrectos':e.message;renderLock();}},
+  'sb-setup':async function(){var em=val('lk-email').trim(),pw=val('lk-pw'),code=val('lk-code').trim();lk.email=em;
+    lk.busy=true;lk.err='';renderLock();try{await sbFn({action:'setup',email:em,password:pw,code:code});await sbLogin(em,pw);lk.busy=false;sbStart();render();}catch(e){lk.busy=false;lk.err=e.message;renderLock();}},
+  'sb-show-setup':function(){lk.step='setup';lk.err='';renderLock();},'sb-show-login':function(){lk.step='login';lk.err='';renderLock();},
+  logout:function(t){if(!armed(t,'¿Salir? Toca otra vez'))return;sbLogout();},
+  'user-new':function(){openModal('<h3>Nuevo usuario</h3><label>Correo<input id="u-email" type="email" autocomplete="off"></label><label>Contraseña (mínimo 8)<input id="u-pw" type="text" autocomplete="off"></label><label>Rol<select id="u-role"><option value="seller">Vendedor</option><option value="admin">Administrador</option></select></label><button class="btn primary big" data-act="user-create">Crear usuario</button>');},
+  'user-create':async function(t){t.disabled=true;try{await sbFn({action:'create',email:val('u-email').trim(),password:val('u-pw'),role:val('u-role')},true);closeModal();toast('Usuario creado');sbUsers=null;render();}catch(e){t.disabled=false;toast(e.message);}},
+  'user-pass':function(t){openModal('<h3>Nueva contraseña</h3><p class="help">'+esc(t.dataset.email)+'</p><label>Contraseña (mínimo 8)<input id="u-pw" type="text" autocomplete="off"></label><button class="btn primary big" data-act="user-setpass" data-id="'+esc(t.dataset.id)+'">Cambiar</button>');},
+  'user-setpass':async function(t){try{await sbFn({action:'setpass',user_id:t.dataset.id,password:val('u-pw')},true);closeModal();toast('Contraseña cambiada');}catch(e){toast(e.message);}},
+  'user-del':async function(t){if(!armed(t,'¿Quitar?'))return;try{await sbFn({action:'remove',user_id:t.dataset.id},true);toast('Usuario quitado');sbUsers=null;render();}catch(e){toast(e.message);}}
+};
+document.addEventListener('click',function(e){
+  if(e.target.classList&&e.target.classList.contains('scrim')){closeModal();return;}
+  var t=e.target.closest?e.target.closest('[data-act]'):null;if(!t||t.disabled)return;
+  var f=H[t.dataset.act];if(f)f(t,e);
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='q'){ui.q=t.value;render();}
+  else if(t.id==='invq'){ui.invQ=t.value;render();}
+  else if(t.classList.contains('lq')||t.classList.contains('lp')){var l=ui.cart[+t.dataset.i];if(!l)return;if(t.classList.contains('lq'))l.qty=Math.max(0,Math.round(num(t.value)));else l.price=num(t.value);refreshTotals();}
+  else if(/^p-(cup|usd|tr)$/.test(t.id))refreshTotals();
+  else if(/^v-(amt|cur|rate)$/.test(t.id))updateAp();
+  else if(/^f-(cost|ccur|pusd|pr\d+)$/.test(t.id))updatePrev();
+  else if(/^e-(qty|unit|cost|ccur)$/.test(t.id))updateEsug();
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='dayin'&&t.value){ui.day=t.value;render();}
+  else if(t.id==='restorefile'&&t.files&&t.files[0])restore(t.files[0]);
+  else if(/^(f-ccur|e-unit|e-ccur|v-cur)$/.test(t.id)){updatePrev();updateEsug();updateAp();}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();if(e.key==='Enter'&&$('#lock').style.display==='flex'){var b=$('#lock .btn.primary');if(b)b.click();}});
+window.addEventListener('online',function(){flush();});
+
+/* ---------- arranque ---------- */
+load();doRender();
+if(sbOn()&&sess)sbStart();
+else if(!sbOn())maybeSetup();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+})();
+</script>
+</body>
+</html>
