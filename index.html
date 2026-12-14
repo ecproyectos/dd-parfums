@@ -161,8 +161,8 @@ var SB={url:'https://kxrdtpmxfjqyolodyznh.supabase.co',key:'eyJhbGciOiJIUzI1NiIs
 var LS_KEY='ddp.v1',SBK='ddp.sb',SBC='ddp.sbcur',THK='ddp.theme';
 var COLS=['products','sales','entries','expenses','invest','config'];
 var SIZES=[50,100,125,150,200];
-var DEF={id:'main',name:'D&D Parfums',rate:500,round:10,margin:60,lowMl:250,commission:0,dailyPay:0,dailyRent:0,allowNegative:false,
-  sizes:{'50':{usd:8,env:0.6},'100':{usd:14,env:0.9},'125':{usd:16,env:1},'150':{usd:19,env:1.1},'200':{usd:24,env:1.3}},u:0};
+var DEF={id:'main',name:'D&D Parfums',rate:500,round:10,margin:60,lowMl:250,dailyRent:0,allowNegative:false,pmode:'usd',
+  sizes:{'50':{usd:8,env:0.6,cup:0,envc:0},'100':{usd:14,env:0.9,cup:0,envc:0},'125':{usd:16,env:1,cup:0,envc:0},'150':{usd:19,env:1.1,cup:0,envc:0},'200':{usd:24,env:1.3,cup:0,envc:0}},u:0};
 var S={products:{},sales:{},entries:{},expenses:{},invest:{},settings:JSON.parse(JSON.stringify(DEF)),dirty:{}};
 var ui={tab:'caja',q:'',f:'',invQ:'',invF:'',day:dayKey(Date.now()),cart:[],undo:[]};
 var STOCK={},STOCKV=false;
@@ -201,9 +201,17 @@ function toast(m,label,fn){var t=$('#toast');t.innerHTML=esc(m)+(label?' <button
    kind 'premium': frasco sellado de marca, stock en unidades, precio propio. */
 function isPrem(p){return p&&p.kind==='premium';}
 function sizeCfg(ml){var s=(S.settings.sizes||{})[String(ml)]||DEF.sizes[String(ml)]||{usd:0,env:0};return s;}
-function sizeUSD(p,ml){var o=p&&p.pr&&p.pr[ml];return o>0?o:sizeCfg(ml).usd;}
-function sizePrice(p,ml){return roundUp(sizeUSD(p,ml)*rate());}
-function sizeCost(p,ml){return r2(ml*(p.cost||0)+(sizeCfg(ml).env||0)*rate());}
+function cupMode(){return S.settings.pmode==='cup';}
+/* Precio de un tamaño: 1) precio propio fijo en CUP, 2) precio propio en USD, 3) lista general (USD atado al dólar o CUP fijo) */
+function sizePrice(p,ml){
+  var c=p&&p.prc&&p.prc[ml];if(c>0)return c;
+  var u=p&&p.pr&&p.pr[ml];if(u>0)return roundUp(u*rate());
+  var z=sizeCfg(ml);return cupMode()?(z.cup||0):roundUp((z.usd||0)*rate());
+}
+function sizeUSD(p,ml){return r2(sizePrice(p,ml)/rate());}
+function pegged(p,ml){if(p&&p.prc&&p.prc[ml]>0)return false;if(p&&p.pr&&p.pr[ml]>0)return true;return !cupMode();}
+function envCost(ml){var z=sizeCfg(ml);return cupMode()?(z.envc||0):(z.env||0)*rate();}
+function sizeCost(p,ml){return r2(ml*(p.cost||0)+envCost(ml));}
 function premPrice(p){return p.peg!==false&&p.priceUSD>0?roundUp(p.priceUSD*rate()):(p.price||0);}
 function premUSD(p){return p.peg!==false&&p.priceUSD>0?p.priceUSD:r2((p.price||0)/rate());}
 function minOf(p){return p.min>0?p.min:(isPrem(p)?1:(S.settings.lowMl||0));}
@@ -432,9 +440,9 @@ function viewCaja(){
 }
 function openSizes(p){
   var st=stockOf(p.id)-cartUse(p.id),neg=S.settings.allowNegative;
-  openModal('<h3>'+esc(p.name)+'</h3><p class="help">'+esc([p.brand,p.fam,p.gen].filter(Boolean).join(' · '))+(p.brand?'':'')+' · Disponible: <b>'+mlf(Math.max(st,0))+'</b></p><div class="sizes">'+SIZES.map(function(ml){
+  openModal('<h3>'+esc(p.name)+'</h3><p class="help">'+esc([p.brand,p.fam,p.gen].filter(Boolean).concat(['']).join(' · '))+'Disponible: <b>'+mlf(Math.max(st,0))+'</b></p><div class="sizes">'+SIZES.map(function(ml){
     var ok=neg||st>=ml;
-    return '<button class="size" data-act="add" data-id="'+p.id+'" data-ml="'+ml+'"'+(ok?'':' disabled')+'><b>'+ml+'<small> ml</small></b><span class="p">'+mCUP(sizePrice(p,ml))+'</span><span class="u">'+mUSD(sizeUSD(p,ml))+(ok?'':' · sin existencia')+'</span></button>';
+    return '<button class="size" data-act="add" data-id="'+p.id+'" data-ml="'+ml+'"'+(ok?'':' disabled')+'><b>'+ml+'<small> ml</small></b><span class="p">'+mCUP(sizePrice(p,ml))+'</span><span class="u">'+(pegged(p,ml)?mUSD(sizeUSD(p,ml)):'Precio fijo CUP')+(ok?'':' · sin existencia')+'</span></button>';
   }).join('')+'</div><button class="btn big" data-act="close">Cerrar</button>');
 }
 function addLine(p,ml){
@@ -537,16 +545,18 @@ function openProduct(id,kind){
   '<div class="fg"><label>Para'+sel('f-gen',GENS,p&&p.gen,'—')+'</label><label>Familia'+sel('f-fam',FAMS,p&&p.fam,'—')+'</label></div>';
   if(prem){
     h+='<div class="fg"><label>Costo del frasco<input id="f-cost" inputmode="decimal" value="'+(p?(p.costUSD>0?p.costUSD:p.cost||''):'')+'"></label><label>Moneda<select id="f-ccur"><option value="USD"'+(!p||p.costUSD>0?' selected':'')+'>USD</option><option value="CUP"'+(p&&!(p.costUSD>0)?' selected':'')+'>CUP</option></select></label>'+
-    '<label>Precio de venta (USD)<input id="f-pusd" inputmode="decimal" value="'+(p?premUSD(p):'')+'"></label><label>Tamaño (ml)<input id="f-ml" inputmode="numeric" value="'+(p?p.ml||'':'')+'" placeholder="100"></label></div>'+
+    '<label>Precio de venta<input id="f-pval" inputmode="decimal" value="'+(p?(p.peg!==false?premUSD(p):p.price):'')+'"></label><label>Moneda del precio<select id="f-pcur"><option value="USD"'+(!p||p.peg!==false?' selected':'')+'>USD (atado al dólar)</option><option value="CUP"'+(p&&p.peg===false?' selected':'')+'>CUP fijo</option></select></label>'+
+    '<label>Tamaño (ml)<input id="f-ml" inputmode="numeric" value="'+(p?p.ml||'':'')+'" placeholder="100"></label></div>'+
     '<div class="hint" id="f-prev"></div>'+
     (p?'':'<label>Unidades en existencia<input id="f-stock" inputmode="numeric" placeholder="0"></label>')+
-    '<details><summary>Más opciones</summary><label>Avisar cuando queden (unidades)<input id="f-min" inputmode="numeric" value="'+(p&&p.min?p.min:'')+'" placeholder="1"></label><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="f-peg" style="width:auto;min-height:0"'+(!p||p.peg!==false?' checked':'')+'> Precio atado al dólar (cambia con la tasa)</label><label>Precio fijo en CUP (si no está atado)<input id="f-price" inputmode="decimal" value="'+(p&&p.peg===false?p.price:'')+'"></label></details>';
+    '<details><summary>Más opciones</summary><label>Avisar cuando queden (unidades)<input id="f-min" inputmode="numeric" value="'+(p&&p.min?p.min:'')+'" placeholder="1"></label></details>';
   }else{
     var cu=p&&p.costUSD>0?'USD':'CUP',cv=p?(p.costUSD>0?p.costUSD*1000:(p.cost||0)*1000):'';
     h+='<div class="fg"><label>Costo por litro<input id="f-cost" inputmode="decimal" value="'+(cv?r2(cv):'')+'"></label><label>Moneda<select id="f-ccur"><option value="USD"'+(cu==='USD'||!p?' selected':'')+'>USD</option><option value="CUP"'+(p&&cu==='CUP'?' selected':'')+'>CUP</option></select></label></div>'+
     '<div class="hint" id="f-prev"></div>'+
     (p?'':'<label>Mililitros en existencia<input id="f-stock" inputmode="numeric" placeholder="Ej.: 1000"></label>')+
-    '<details><summary>Precio propio por tamaño (opcional)</summary><p class="help">Déjalo vacío para usar la lista general de Ajustes. Útil para fragancias de mayor calidad.</p><table class="pt"><tr><th>Tamaño</th><th>US$ general</th><th>US$ propio</th></tr>'+SIZES.map(function(ml){return '<tr><td>'+ml+' ml</td><td class="muted">'+fmt(sizeCfg(ml).usd)+'</td><td><input id="f-pr'+ml+'" inputmode="decimal" value="'+(p&&p.pr&&p.pr[ml]>0?p.pr[ml]:'')+'"></td></tr>';}).join('')+'</table>'+
+    (function(){var hasC=p&&p.prc&&Object.keys(p.prc).some(function(k){return p.prc[k]>0;}),cur=hasC?'CUP':'USD',src=hasC?p.prc:(p&&p.pr)||{};
+    return '<details'+(p&&(hasC||(p.pr&&Object.keys(p.pr).length))?' open':'')+'><summary>Precio propio por tamaño (opcional)</summary><p class="help">Déjalo vacío para usar la lista general de Ajustes. Útil para fragancias de mayor calidad.</p><label>Moneda del precio propio<select id="f-prcur"><option value="USD"'+(cur==='USD'?' selected':'')+'>USD (atado al dólar)</option><option value="CUP"'+(cur==='CUP'?' selected':'')+'>CUP fijo</option></select></label><table class="pt"><tr><th>Tamaño</th><th>General hoy (CUP)</th><th>Propio</th></tr>'+SIZES.map(function(ml){return '<tr><td>'+ml+' ml</td><td class="muted">'+fmt(sizePrice(null,ml))+'</td><td><input id="f-pr'+ml+'" inputmode="decimal" value="'+(src[ml]>0?src[ml]:'')+'"></td></tr>';}).join('')+'</table>';})()+
     '<label style="margin-top:10px">Avisar cuando queden (ml)<input id="f-min" inputmode="numeric" value="'+(p&&p.min?p.min:'')+'" placeholder="'+(S.settings.lowMl||0)+'"></label></details>';
   }
   h+='<input type="hidden" id="f-kind" value="'+kind+'"><button class="btn primary big" data-act="prod-save" data-id="'+(p?p.id:'')+'">Guardar</button>';
@@ -558,13 +568,13 @@ function formCostML(){var c=num(val('f-cost')),usd=val('f-ccur')==='USD';return 
 function updatePrev(){
   var box=$('#f-prev');if(!box)return;var prem=val('f-kind')==='premium';
   if(prem){
-    var c=num(val('f-cost')),cc=val('f-ccur')==='USD'?c*rate():c,pu=num(val('f-pusd')),pc=roundUp(pu*rate());
-    box.innerHTML=pu>0?'Se vende a <b>'+mCUP(pc)+'</b> hoy'+(cc>0?' · margen <b>'+Math.round((pc/cc-1)*100)+'%</b> · ganas '+mCUP(pc-cc):''):'Indica el precio en USD; el precio en CUP se calcula con la tasa.';
+    var c=num(val('f-cost')),cc=val('f-ccur')==='USD'?c*rate():c,pv=num(val('f-pval')),usd=val('f-pcur')!=='CUP',pc=usd?roundUp(pv*rate()):pv;
+    box.innerHTML=pv>0?'Se vende a <b>'+mCUP(pc)+'</b>'+(usd?' hoy (cambia con la tasa)':' (precio fijo)')+(cc>0?' · margen <b>'+Math.round((pc/cc-1)*100)+'%</b> · ganas '+mCUP(pc-cc):''):'Indica el precio de venta.';
     return;
   }
   var cml=formCostML();
   if(cml<=0){box.textContent='Indica el costo por litro para ver el margen de cada tamaño.';return;}
-  var fake={cost:cml,pr:{}};SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)fake.pr[ml]=o;});
+  var fake={cost:cml,pr:{},prc:{}},pk=val('f-prcur')==='CUP'?'prc':'pr';SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)fake[pk][ml]=o;});
   box.innerHTML='Costo: <b>'+fmt(cml)+' CUP/ml</b>. Margen por tamaño (incluye el frasco):<br>'+SIZES.map(function(ml){var pr=sizePrice(fake,ml),co=sizeCost(fake,ml);return ml+' ml · '+mCUP(pr)+' · <b class="'+(pr>co?'pos':'neg')+'">'+(co>0?Math.round((pr/co-1)*100):0)+'%</b>';}).join('<br>');
 }
 function saveProduct(id){
@@ -573,13 +583,12 @@ function saveProduct(id){
   var rec=Object.assign({},old||{},{id:id||uid(),kind:kind,name:name,brand:val('f-brand').trim(),gen:val('f-gen'),fam:val('f-fam'),min:num(val('f-min'))});
   var c=num(val('f-cost')),usd=val('f-ccur')==='USD',st=num(val('f-stock'));
   if(kind==='premium'){
-    var peg=!!$('#f-peg').checked,pu=num(val('f-pusd')),pc=num(val('f-price'));
-    if(peg&&pu<=0){toast('Indica el precio en USD');return;}
-    if(!peg&&pc<=0)pc=roundUp(pu*rate());
-    Object.assign(rec,{cost:r2(usd?c*rate():c),costUSD:usd?c:0,ml:num(val('f-ml')),peg:peg,priceUSD:pu,price:peg?roundUp(pu*rate()):pc});
+    var peg=val('f-pcur')!=='CUP',pv=num(val('f-pval'));
+    if(pv<=0){toast('Indica el precio de venta');return;}
+    Object.assign(rec,{cost:r2(usd?c*rate():c),costUSD:usd?c:0,ml:num(val('f-ml')),peg:peg,priceUSD:peg?pv:0,price:peg?roundUp(pv*rate()):pv});
   }else{
-    var pr={};SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)pr[ml]=o;});
-    Object.assign(rec,{cost:r4((usd?c*rate():c)/1000),costUSD:usd?r4(c/1000):0,pr:pr});
+    var ov={},cupOv=val('f-prcur')==='CUP';SIZES.forEach(function(ml){var o=num(val('f-pr'+ml));if(o>0)ov[ml]=o;});
+    Object.assign(rec,{cost:r4((usd?c*rate():c)/1000),costUSD:usd?r4(c/1000):0,pr:cupOv?{}:ov,prc:cupOv?ov:{}});
   }
   put('products',rec);
   if(!id&&st>0)put('entries',{id:uid(),pid:rec.id,qty:st,type:'inicial',cost:rec.cost,note:'',ts:Date.now()});
@@ -656,9 +665,8 @@ function dayStats(day){
   var cogs=r2(sum(sales,function(s){return sum(s.items,function(i){return i.qty*(i.cost||0);});}));
   var gross=r2(total-cogs);
   var cupNet=r2(sum(sales,function(s){return s.pay.cup-s.change;})),usd=r2(sum(sales,function(s){return s.pay.usd;})),tr=r2(sum(sales,function(s){return s.pay.tr;}));
-  var comm=r2(total*(S.settings.commission||0)/100),fixedOn=total>0||day===today;
-  var pay=fixedOn?(S.settings.dailyPay||0):0,rent=fixedOn?(S.settings.dailyRent||0):0,ex=r2(sum(exps,function(e){return e.amount;}));
-  return {sales:sales,exps:exps,total:total,cogs:cogs,gross:gross,cupNet:cupNet,usd:usd,tr:tr,comm:comm,pay:pay,rent:rent,ex:ex,net:r2(gross-comm-pay-rent-ex)};
+  var fixedOn=total>0||day===today,rent=fixedOn?(S.settings.dailyRent||0):0,ex=r2(sum(exps,function(e){return e.amount;}));
+  return {sales:sales,exps:exps,total:total,cogs:cogs,gross:gross,cupNet:cupNet,usd:usd,tr:tr,rent:rent,ex:ex,net:r2(gross-rent-ex)};
 }
 function viewCierre(){
   var D=dayStats(ui.day),label=new Date(ui.day+'T12:00:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -674,7 +682,7 @@ function viewCierre(){
   h+='<div class="card"><h4>Cuadre de caja</h4>'+row('Efectivo CUP (neto de vueltos)',fmt(D.cupNet))+row('Dólares recibidos',fmt(D.usd)+' USD')+row('Transferencias',fmt(D.tr)+' CUP')+'</div>';
   if(sizeKeys.length)h+='<div class="card"><h4>Por presentación</h4>'+sizeKeys.map(function(k){return row(k,fmt(bySize[k].q)+(bySize[k].q===1?' frasco · ':' frascos · ')+fmt(bySize[k].m));}).join('')+(mlSold?row('Perfume a granel servido',mlf(mlSold),'sum'):'')+'</div>';
   if(admin)h+='<div class="card"><h4>Ganancia del día</h4>'+row('Ventas',money(D.total))+row('− Costo (perfume + frasco)',money(D.cogs),'sub')+row('Ganancia bruta',money(D.gross)+(D.total>0?' · '+Math.round(D.gross/D.total*100)+'%':''),'sum')+
-    (D.comm?row('− Comisión ('+fmt(S.settings.commission)+'%)',money(D.comm),'sub'):'')+(D.pay?row('− Salario diario',money(D.pay),'sub'):'')+(D.rent?row('− Renta diaria',money(D.rent),'sub'):'')+(D.ex?row('− Gastos',money(D.ex),'sub'):'')+
+    (D.rent?row('− Renta diaria',money(D.rent),'sub'):'')+(D.ex?row('− Gastos',money(D.ex),'sub'):'')+
     row('Ganancia neta','<span class="'+(D.net>=0?'pos':'neg')+'">'+money(D.net)+'</span>','sum')+'</div>';
   h+='<div class="card"><h4>Gastos del día</h4>'+(D.exps.length?D.exps.map(function(e){return '<div class="row"><span>'+esc(e.desc)+'</span><span>'+money(e.amount)+' <button class="chip" data-act="exp-del" data-id="'+e.id+'">✕</button></span></div>';}).join(''):'<p class="muted" style="margin:0 0 6px">Sin gastos registrados.</p>')+'<button class="btn ghost" data-act="exp-new">+ Gasto</button></div>';
   if(top.length)h+='<div class="card"><h4>Más vendidos</h4>'+top.map(function(t){return row(esc(t.n),fmt(t.q)+' · '+fmt(t.m));}).join('')+'</div>';
@@ -763,13 +771,14 @@ function usersCard(){
 function viewAjustes(){
   var s=S.settings,dark=document.documentElement.getAttribute('data-theme')==='dark';
   var cloud=!sbOn()?'Sin nube: todo se guarda en este equipo. Haz respaldos con regularidad.':'Conectado a Supabase como '+esc(sess?sess.email:'')+'. Los cambios hechos sin internet se envían al volver la conexión.';
-  return '<div class="card"><h4>Lista de precios por tamaño</h4><p class="help">Precio de venta en <b>USD</b>: el precio en CUP se calcula solo con la tasa del día. «Frasco» es lo que te cuesta el envase (USD) y entra en el margen.</p><table class="pt"><tr><th>Tamaño</th><th>Precio US$</th><th>Frasco US$</th><th>Hoy CUP</th></tr>'+
-    SIZES.map(function(ml){var c=sizeCfg(ml);return '<tr><td><b>'+ml+' ml</b></td><td><input id="sz-u'+ml+'" inputmode="decimal" value="'+c.usd+'"></td><td><input id="sz-e'+ml+'" inputmode="decimal" value="'+(c.env||0)+'"></td><td class="muted">'+fmt(roundUp(c.usd*rate()))+'</td></tr>';}).join('')+
+  var cm=ui.pm?ui.pm==='cup':cupMode(),cu=cm?'CUP':'US$';
+  return '<div class="card"><h4>Lista de precios por tamaño</h4><div class="seg"><button data-act="pmode" data-m="usd"'+(cm?'':' class="on"')+'>En dólares</button><button data-act="pmode" data-m="cup"'+(cm?' class="on"':'')+'>Fijos en CUP</button></div>'+
+    '<p class="help">'+(cm?'Precios fijos en <b>CUP</b>: no cambian con la tasa.':'Precios en <b>USD</b>: el precio en CUP se recalcula con la tasa del día.')+' «Frasco» es lo que te cuesta el envase y entra en el margen. Cada perfume puede tener además su propio precio, en USD o en CUP.</p><table class="pt"><tr><th>Tamaño</th><th>Precio '+cu+'</th><th>Frasco '+cu+'</th>'+(cm?'':'<th>Hoy CUP</th>')+'</tr>'+
+    SIZES.map(function(ml){var c=sizeCfg(ml);return '<tr><td><b>'+ml+' ml</b></td><td><input id="sz-u'+ml+'" inputmode="decimal" value="'+(cm?(c.cup||roundUp(c.usd*rate())):c.usd)+'"></td><td><input id="sz-e'+ml+'" inputmode="decimal" value="'+(cm?(c.envc||r2((c.env||0)*rate())):(c.env||0))+'"></td>'+(cm?'':'<td class="muted">'+fmt(roundUp(c.usd*rate()))+'</td>')+'</tr>';}).join('')+
     '</table><button class="btn primary big" data-act="sizes-save" style="margin-top:10px">Guardar precios</button></div>'+
   '<div class="card"><h4>Negocio</h4><label>Nombre<input id="s-name" value="'+esc(s.name)+'"></label>'+
   '<div class="fg"><label>Tasa (1 USD = … CUP)<input id="s-rate" inputmode="decimal" value="'+s.rate+'"></label><label>Redondear precios a (CUP)<input id="s-round" inputmode="decimal" value="'+s.round+'"></label>'+
-  '<label>Avisar granel bajo (ml)<input id="s-low" inputmode="decimal" value="'+(s.lowMl||0)+'"></label><label>Comisión vendedor (%)<input id="s-comm" inputmode="decimal" value="'+(s.commission||0)+'"></label>'+
-  '<label>Salario diario (CUP)<input id="s-pay" inputmode="decimal" value="'+(s.dailyPay||0)+'"></label><label>Renta diaria (CUP)<input id="s-rent" inputmode="decimal" value="'+(s.dailyRent||0)+'"></label></div>'+
+  '<label>Avisar granel bajo (ml)<input id="s-low" inputmode="decimal" value="'+(s.lowMl||0)+'"></label><label>Renta diaria (CUP)<input id="s-rent" inputmode="decimal" value="'+(s.dailyRent||0)+'"></label></div>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="s-neg" style="width:auto;min-height:0" '+(s.allowNegative?'checked':'')+'> Permitir vender sin existencias</label>'+
   '<button class="btn primary big" data-act="settings-save">Guardar ajustes</button></div>'+
   (sbOn()&&sess&&sess.role==='admin'?usersCard():'')+
@@ -815,7 +824,7 @@ var H={
   'pay-usd':function(){$('#p-usd').value=Math.ceil(cartTotal()/rate()*100)/100;$('#p-cup').value='';$('#p-tr').value='';refreshTotals();},
   'pay-tr':function(){$('#p-tr').value=r2(cartTotal());$('#p-cup').value='';$('#p-usd').value='';refreshTotals();},
   'sale-confirm':confirmSale,
-  rate:function(){if(role()!=='admin'){toast('Solo el administrador cambia la tasa');return;}openModal('<h3>Tasa del día</h3><p class="help">Los precios en CUP de toda la tienda se recalculan con esta tasa.</p><label>1 USD = … CUP<input id="r-rate" inputmode="decimal" value="'+S.settings.rate+'"></label><button class="btn primary big" data-act="rate-save">Guardar</button>');setTimeout(function(){var e=$('#r-rate');if(e){e.focus();e.select();}},60);},
+  rate:function(){if(role()!=='admin'){toast('Solo el administrador cambia la tasa');return;}openModal('<h3>Tasa del día</h3><p class="help">Los precios en dólares se recalculan con esta tasa. Los precios fijos en CUP no cambian.</p><label>1 USD = … CUP<input id="r-rate" inputmode="decimal" value="'+S.settings.rate+'"></label><button class="btn primary big" data-act="rate-save">Guardar</button>');setTimeout(function(){var e=$('#r-rate');if(e){e.focus();e.select();}},60);},
   'rate-save':function(){var r=num(val('r-rate'));if(r<=0){toast('Tasa no válida');return;}saveSettings({rate:r});ui.cart.forEach(function(l){var p=S.products[l.pid];if(p)l.price=l.ml?sizePrice(p,l.ml):premPrice(p);});closeModal();toast('Tasa actualizada · precios recalculados');},
   kind:function(t){openProduct(null,t.dataset.k);},
   'prod-new':function(){openProduct(null,'granel');},
@@ -837,9 +846,12 @@ var H={
   'exp-del':function(t){var e=S.expenses[t.dataset.id];if(e)put('expenses',Object.assign({},e,{del:true}));},
   ticket:function(t){openTicket(t.dataset.id);},
   'void':function(t){if(!armed(t,'¿Seguro? Toca de nuevo'))return;var s=S.sales[t.dataset.id];if(s)put('sales',Object.assign({},s,{del:true}));closeModal();toast('Venta anulada');},
-  'sizes-save':function(){var sz={};SIZES.forEach(function(ml){sz[ml]={usd:num(val('sz-u'+ml)),env:num(val('sz-e'+ml))};});saveSettings({sizes:sz});toast('Lista de precios guardada');},
+  pmode:function(t){ui.pm=t.dataset.m;render();},
+  'sizes-save':function(){var cm=ui.pm?ui.pm==='cup':cupMode(),sz={};SIZES.forEach(function(ml){var o=Object.assign({},sizeCfg(ml));if(cm){o.cup=num(val('sz-u'+ml));o.envc=num(val('sz-e'+ml));}else{o.usd=num(val('sz-u'+ml));o.env=num(val('sz-e'+ml));}sz[ml]=o;});
+    if(cm&&SIZES.some(function(ml){return !(sz[ml].cup>0);})){toast('Pon el precio en CUP de cada tamaño');return;}
+    saveSettings({sizes:sz,pmode:cm?'cup':'usd'});ui.pm=null;toast(cm?'Precios fijos en CUP guardados':'Precios en dólares guardados');},
   'settings-save':function(){var r=num(val('s-rate'));if(r<=0){toast('La tasa debe ser mayor que 0');return;}
-    saveSettings({name:val('s-name').trim()||'D&D Parfums',rate:r,round:num(val('s-round')),lowMl:num(val('s-low')),commission:num(val('s-comm')),dailyPay:num(val('s-pay')),dailyRent:num(val('s-rent')),allowNegative:!!$('#s-neg').checked});toast('Ajustes guardados');},
+    saveSettings({name:val('s-name').trim()||'D&D Parfums',rate:r,round:num(val('s-round')),lowMl:num(val('s-low')),dailyRent:num(val('s-rent')),allowNegative:!!$('#s-neg').checked});toast('Ajustes guardados');},
   'sync-now':function(){if(!DB)return;sbPull();flush();toast('Sincronizando…');},
   'backup-dl':function(){download('respaldo-ddparfums-'+dayKey(Date.now())+'.json',backupText(),'application/json');},
   'csv-dl':function(){download('ventas-ddparfums-'+dayKey(Date.now())+'.csv',salesCSV(),'text/csv');},
@@ -869,14 +881,14 @@ document.addEventListener('input',function(e){
   else if(t.classList.contains('lq')||t.classList.contains('lp')){var l=ui.cart[+t.dataset.i];if(!l)return;if(t.classList.contains('lq'))l.qty=Math.max(0,Math.round(num(t.value)));else l.price=num(t.value);refreshTotals();}
   else if(/^p-(cup|usd|tr)$/.test(t.id))refreshTotals();
   else if(/^v-(amt|cur|rate)$/.test(t.id))updateAp();
-  else if(/^f-(cost|ccur|pusd|pr\d+)$/.test(t.id))updatePrev();
+  else if(/^f-(cost|ccur|pval|pr\d+)$/.test(t.id))updatePrev();
   else if(/^e-(qty|unit|cost|ccur)$/.test(t.id))updateEsug();
 });
 document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='dayin'&&t.value){ui.day=t.value;render();}
   else if(t.id==='restorefile'&&t.files&&t.files[0])restore(t.files[0]);
-  else if(/^(f-ccur|e-unit|e-ccur|v-cur)$/.test(t.id)){updatePrev();updateEsug();updateAp();}
+  else if(/^(f-ccur|f-pcur|f-prcur|e-unit|e-ccur|v-cur)$/.test(t.id)){updatePrev();updateEsug();updateAp();}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();if(e.key==='Enter'&&$('#lock').style.display==='flex'){var b=$('#lock .btn.primary');if(b)b.click();}});
 window.addEventListener('online',function(){flush();});
