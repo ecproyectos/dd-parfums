@@ -14,5 +14,7 @@ Funciona sin internet y sincroniza con Supabase al volver la conexión.
 - `index.html` — la app (un solo archivo). Conexión a Supabase en la constante `SB` al inicio del script.
 - `marca.html` — guía de identidad visual.
 - `supabase/schema.sql` — tablas, funciones y políticas de seguridad.
-- `supabase/functions/usuarios` — función para crear el administrador inicial y gestionar usuarios (requiere el secreto `SETUP_CODE`).
+- `supabase/functions/ddp-usuarios` — función para crear el administrador inicial y gestionar usuarios.
+
+La base comparte el proyecto Supabase de Alfonsos, pero con tablas propias (`ddp_records`, `ddp_profiles`): los datos y los permisos de cada negocio están separados.
 - `.github/workflows/static.yml` — publica en GitHub Pages en cada cambio a `main`.

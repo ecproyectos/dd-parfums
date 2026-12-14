@@ -155,8 +155,8 @@ table.pt td{padding:4px}table.pt input{min-height:44px;padding:8px;text-align:ce
 <script>
 (function(){
 'use strict';
-/* ====== Conexión con Supabase: rellena url y key (clave publicable / anon) ====== */
-var SB={url:'',key:''};
+/* ====== Conexión con Supabase (proyecto compartido con Alfonsos; tablas ddp_*) ====== */
+var SB={url:'https://kxrdtpmxfjqyolodyznh.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4cmR0cG14ZmpxeW9sb2R5em5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3OTgzMjMsImV4cCI6MjExMDM3NDMyM30.oALdhkcF3wgWZ_yBnDuB7AhbUg4VxFBj5EqHtqjXit0'};
 
 var LS_KEY='ddp.v1',SBK='ddp.sb',SBC='ddp.sbcur',THK='ddp.theme';
 var COLS=['products','sales','entries','expenses','invest','config'];
@@ -254,7 +254,7 @@ async function sbReq(path,opt,token){
 }
 async function sbFn(body,useToken){
   var tk=useToken?await sbToken():null;
-  var r=await fetch(SB.url+'/functions/v1/usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+(tk||SB.key)},body:JSON.stringify(body)});
+  var r=await fetch(SB.url+'/functions/v1/ddp-usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+(tk||SB.key)},body:JSON.stringify(body)});
   var j={};try{j=await r.json();}catch(e){}
   if(!r.ok)throw new Error(j.error||('Error '+r.status));
   return j;
@@ -268,7 +268,7 @@ async function sbToken(){
 }
 async function sbLogin(email,pw){
   var j=await sbReq('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}});
-  var p=await sbReq('/rest/v1/profiles?select=role&id=eq.'+j.user.id,{},j.access_token);
+  var p=await sbReq('/rest/v1/ddp_profiles?select=role&id=eq.'+j.user.id,{},j.access_token);
   if(!p||!p[0])throw new Error('Tu usuario no tiene un rol asignado. Pídele al administrador que lo cree desde Ajustes.');
   sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,email:email,role:p[0].role};sbSave();
 }
@@ -280,7 +280,7 @@ function sbLogout(){
 async function sbPush(key,rec){
   var tk=await sbToken();if(!tk)throw new Error('auth');
   var p=key.split('/'),col=p[0],id=col==='config'?'main':p[1];
-  try{await sbReq('/rest/v1/rpc/put_record',{method:'POST',body:{p_col:col,p_id:id,p_data:rec}},tk);}
+  try{await sbReq('/rest/v1/rpc/ddp_put_record',{method:'POST',body:{p_col:col,p_id:id,p_data:rec}},tk);}
   catch(e){if(e.status===401||e.status===403)throw {code:'denied'};throw e;}
 }
 async function sbPull(){
@@ -291,7 +291,7 @@ async function sbPull(){
     var from=cur?new Date(new Date(cur).getTime()-5000).toISOString():'1970-01-01T00:00:00Z';
     var changed=false,more=true,max=cur||'';
     while(more){
-      var rows=await sbReq('/rest/v1/records?select=col,id,data,srv&srv=gt.'+encodeURIComponent(from)+'&order=srv.asc&limit=1000',{},tk);
+      var rows=await sbReq('/rest/v1/ddp_records?select=col,id,data,srv&srv=gt.'+encodeURIComponent(from)+'&order=srv.asc&limit=1000',{},tk);
       rows.forEach(function(r){if(!seen[r.col])seen[r.col]={};seen[r.col][r.id]=1;if(merge(r.col,r.data))changed=true;if(!max||r.srv>max)max=r.srv;});
       more=rows.length===1000;if(more)from=max;
     }
@@ -320,7 +320,7 @@ function sbStart(){
 }
 async function sbLoadUsers(){
   if(sbUsersLoading)return;sbUsersLoading=true;
-  try{var tk=await sbToken();sbUsers=await sbReq('/rest/v1/profiles?select=id,email,role&order=created_at.asc',{},tk);}catch(e){sbUsers=sbUsers||[];}
+  try{var tk=await sbToken();sbUsers=await sbReq('/rest/v1/ddp_profiles?select=id,email,role&order=created_at.asc',{},tk);}catch(e){sbUsers=sbUsers||[];}
   sbUsersLoading=false;render();
 }
 function role(){if(!sbOn())return 'admin';return sess?sess.role:null;}
